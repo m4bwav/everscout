@@ -1,0 +1,61 @@
+{
+  "evergreen": "1.0",
+  "name": "everscout-ask",
+  "kind": "skill",
+  "main": "SKILL.md",
+  "files": {
+    "research": "RESEARCH.md",
+    "changelog": "CHANGELOG.md",
+    "learnings": "LEARNINGS.md",
+    "tests": "TESTS.md"
+  },
+  "protocol": "plugin",
+  "source": "https://github.com/m4bwav/everscout",
+  "topic": "answering questions from a personal monitoring knowledge base with retrieval grading, web fallback and faithful citation",
+  "tier": "medium",
+  "interval_days": 30.0,
+  "last_checked": "2026-10-30",
+  "next_due": "2026-12-03",
+  "verify_at_use": false,
+  "volatile_claims": [],
+  "contradiction": null,
+  "events": [],
+  "streak": {
+    "quiet": 0,
+    "pinned_min": 0,
+    "pinned_max": 0,
+    "vau_quiet": 0
+  },
+  "history": [
+    {
+      "date": "2026-09-26",
+      "m": null,
+      "interval_after": 30,
+      "note": "created"
+    },
+    {
+      "date": "2026-10-30",
+      "m": 0.1,
+      "interval_after": 30.0,
+      "note": "quiet: abstention and citation checking still consensus; cost: searches 1 · fetches 0 · tool calls 2"
+    }
+  ],
+  "counts": {
+    "learnings": 1,
+    "changes": 1,
+    "research": 3,
+    "tests": 2
+  },
+  "consolidate_every": 25,
+  "tests": {
+    "last_run": "2026-09-26T20:07",
+    "harness": "claude -p",
+    "env": "win32",
+    "cases": 3,
+    "passed": 3,
+    "failed": 0,
+    "failing": [],
+    "last_failure": null,
+    "research_after_days": null
+  }
+}

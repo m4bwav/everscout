@@ -2,6 +2,10 @@
 
 Plugin versions, newest first. Skill-level changes are in each skill's `CHANGELOG.md`; the session log is `ai-docs/log.md`.
 
+## 0.17.1 · 2026-11-29
+
+- Directory edition. New `dev/build_directory.py` writes `directory/`, the copy submitted to the Claude plugin directory, which refuses scripts and most non-Markdown files from unverified organizations: skills, `kb/` and `beats/` filtered to Markdown, text, JSON, YAML and raster images, minus AGENTS.md and CLAUDE.md, with a manifest whose description says the CLI lives in the GitHub repository, the icon, LICENSE and a README that opens with the same note. The build fails over 512 files or on a file over 250 KB. 144 files; `claude plugin validate directory` passes.
+
 ## 0.17.0 · 2026-11-27
 
 - Novelty filter and rubric against over-collection. New `everscout.py novel "<title>"` says ADD, MERGE or SKIP against the beat's notes (TF-IDF cosine, a small copy of harvestwright's `hw.py similar` with its thresholds). `new-note` refuses (exit 7) an item the beat already has unless `--force`, names the note to fold a close one into, and takes `--rubric "fit N, novelty N, evidence N, cost N"`, refusing fit or novelty 0 and keeping the scores in the note's `rubric:` field.
