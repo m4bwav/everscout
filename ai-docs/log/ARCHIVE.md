@@ -134,7 +134,7 @@ Mark asked everscout to keep up with each beat's books (all-time canon, importan
 
 ## 2026-10-30 (second session): Spelunky picked, file not found
 
-lit due: all 8 beats current; Judgment-call recheck already done. Mark picked Spelunky as the first distill. Searched D:, Downloads and Documents for spelunky epub/pdf/mobi/azw: none. Waiting on the file path. No code changes.
+lit due: all 8 beats current; Judgment-call recheck already done. Mark picked Spelunky as the first distill. No copy of the book was available yet. Waiting on Mark to supply it. No code changes.
 
 ## 2026-10-30 (third session): Spelunky file still missing
 
@@ -362,7 +362,7 @@ Tool changes: everscout 0.9.4 (PR #79, installed): `lit pick` flags slug file na
 
 ## [2026-11-02] library | Essentials of Economics (Mateer, Coppock, O'Roark) distilled into global-economics; everscout 0.9.5, readwright 0.13.1
 
-lit due: all current; no Judgment-call rows to recheck. No book named. `lit pick` first showed `GenerativeDeepLearning.pdf`, but Foster's 2nd ed. was already distilled into ai-video (PR #43, from the EPUB): the PDF's CamelCase name never matched. Fixed in 0.9.5 with a test. No beat-listed file left unread, so auto-picked *Essentials of Economics* (Norton 2016) for global-economics, which had no grounding text on reading data releases. Two reader agents (ch. 10-13 and ch. 14-18). 16 principles; 6 changes applied (vocab, questions, note); lint 0, distill, tally, index, beat-check 0 errors (1 warning: a 2016 book in the recent tier, kept as Mark's copy). Verdict: ch. 11 on measurement is the useful part; its Fed-tools chapter predates the ample-reserves system. T-20261102-9.
+lit due: all current; no Judgment-call rows to recheck. No book named. `lit pick` first showed a CamelCase file name for Generative Deep Learning, but Foster's 2nd ed. was already distilled into ai-video (PR #43, from the EPUB): the PDF's CamelCase name never matched. Fixed in 0.9.5 with a test. No beat-listed file left unread, so auto-picked *Essentials of Economics* (Norton 2016) for global-economics, which had no grounding text on reading data releases. Two reader agents (ch. 10-13 and ch. 14-18). 16 principles; 6 changes applied (vocab, questions, note); lint 0, distill, tally, index, beat-check 0 errors (1 warning: a 2016 book in the recent tier, kept as Mark's copy). Verdict: ch. 11 on measurement is the useful part; its Fed-tools chapter predates the ample-reserves system. T-20261102-9.
 
 Tool changes: everscout 0.9.5 (`lit pick` CamelCase). readwright 0.13.1 (PR #25): escaped line breaks in PDF outline titles, ligatures spelled out, a textbook reading tip. Trigger evals (step 4) not run this session.
 
@@ -375,7 +375,7 @@ Tool changes: everscout 0.9.6 (`lit pick` CamelCase only without separators; `li
 ## 2026-11-02 Blender book question
 
 - Mark asked for the most important Blender book overall, from the last year, and for AI with Blender. His folder has only the 2007-2012 mini-pack, which plugin-learnings already covered (blender-polywright.md). Candidates found: Blain, *The Complete Guide to Blender Graphics* (overall); Lupiani, *Blender Scripting with Python* (Apress, 2025; Blender 4, add-ons, procedural meshes) for the last year and for AI/agent bpy work. No real generative-AI Blender book found; the 2026 Blender 5.x guides are unreviewed self-published titles. No book distilled; waiting for Mark to get Lupiani.
-- Update: Blain 6th ed. found at <books folder>/Unorganized/John M Blain - The Complete Guide to Blender Graphics (6th Ed).epub; already grepped in plugin-learnings (Boids only). The one Blender book there not yet distilled: python-scripting-blender-animations/ (Packt, *Python Scripting in Blender*, Blender 3.x). It is the best next pick for polywright (bpy for agents). Blain 6th ed. full read is the second choice.
+- Update: Blain 6th ed. (John M. Blain, The Complete Guide to Blender Graphics, 6th ed.) is available; already grepped in plugin-learnings (Boids only). The one Blender book there not yet distilled: python-scripting-blender-animations/ (Packt, *Python Scripting in Blender*, Blender 3.x). It is the best next pick for polywright (bpy for agents). Blain 6th ed. full read is the second choice.
 
 ## [2026-11-02] library | Python Scripting in Blender (Acampora) distilled into game-design; polywright 0.5.3, readwright 0.15.0
 
@@ -883,7 +883,7 @@ Picked by the continue-prompt rule: `lit pick` listed Designing Sound as a read-
 ## [2026-11-07] library | Collins, Game Sound into ai-sfx (T-20261107-14)
 
 Pick: named by the kickoff; a read-elsewhere ai-sfx canon row with a file, and the 2026-11-06 plugin-learnings read covered only ch. 5 pre-production. Read ch. 7 whole, ch. 5 production stage and box 5.4, ch. 8 opening (about 12k of 83k words). Reliability: MIT Press; textbook of Ohio State Music 2254 (added to the row as second evidence); Halo 2 line count matches Bungie's range. 16 principles, 5 changes applied (five vocab terms, one muted-play question, canon evidence, sfxwright plan.md, note), 3 rejected (ch. 8 music variability, pitch-up trick, immersion levels). Theory and 2000s practice; links to generated sound are inference, untested.
-Tools: everscout 0.12.8: `lit pick` did not tie `The.MIT.Press.Game.Sound...pdf` to the row (two-word title, no author in the name); each read-elsewhere line now names the matching file, with a test. readwright 0.52.0 (PR #99): `read --headings` missed `1 Variable Tempo` heads because the PDF is one section per page and thresholds counted per section; bare-numbered runs now count across the selection (L-069), plus a tip. sfxwright 0.1.13 (PR #18). All checks passed before each merge; all three installed.
+Tools: everscout 0.12.8: `lit pick` did not tie a dotted publisher-prefixed file name for Game Sound to the row (two-word title, no author in the name); each read-elsewhere line now names the matching file, with a test. readwright 0.52.0 (PR #99): `read --headings` missed `1 Variable Tempo` heads because the PDF is one section per page and thresholds counted per section; bare-numbered runs now count across the selection (L-069), plus a tip. sfxwright 0.1.13 (PR #18). All checks passed before each merge; all three installed.
 Slips: two heredocs with doubled backslashes refused by the hook (patch written to a scratch file instead); the first worktree path was the session's cwd and could not be removed, so the worktree is everscout-wt-collins.
 Not done: session-start evergreen items, canon sizes, trigger evals.
 Next: The Computer Music Tutorial (ai-music) or The Foley Grail (ai-sfx).
@@ -900,7 +900,7 @@ Next: The Foley Grail (ai-sfx) or The Sound Effects Bible (ai-sfx); Roads ch. 36
 
 Pick: suggested by the kickoff; `lit pick` lists it as a read-elsewhere ai-sfx recent row with a file, and the 2026-11-06 plugin-learnings read (sfx/foley-field.md) took ch. 3, 6, 8, 9, 11 games and 12 and already fed sfxwright plan.md. This run read what that one skipped and that bears on placing sound: ch. 5 editing, ch. 10 sync, ch. 11 animation, radio and trailers (about 9k of 95k words). Reliability: Routledge 3rd ed., a working Foley artist and editor; frame tolerances are her experience, not measured. 17 principles, 4 changes applied: vocab (married-effect, topping-production, sync-sweet-spot, character-signifier), one process question (shift the run or snap every hit), sfxwright 0.1.14 (PR #19: one frame late passes, one early does not; shift the whole run first; sync the sweet spot of busy props; thinner foley under songs; style matched to picture; mixed footfall kinds), a coverage note. Rejected: an early-hit check script (sfxwright has no picture timing yet), a history study chapter.
 Tools: everscout 0.12.10: `lit ingest` called the file another author's book because `lit_norm_title` drops "(Vanessa Theme Ament)" before the surname check; it made a wrong folder and row, removed and re-ingested after the fix, with a test. readwright 0.54.0 (PR #101): ch. 15 experts are outline entries run into one paragraph per page, so six per page read as 0 words; same-page unnumbered titles after a sentence end now split (L-073), with a test, plus a distilling tip. sfxwright and readwright CI watched green before merge; everscout has no CI, local tests passed. All three installed.
-Slips: a heredoc with doubled backslashes was refused by the hook (patch written to a scratch file); a `find` over the books folder for the file hung past two minutes (the config's books_folder had it; use that first).
+Slips: a heredoc with doubled backslashes was refused by the hook (patch written to a scratch file); a recursive file search for the book hung past two minutes (the configured books_folder had it; use that first).
 Not done: session-start evergreen items, canon sizes, trigger evals.
 Next: The Sound Effects Bible (ai-sfx) or Sound Synthesis and Sampling (ai-sfx canon).
 
@@ -915,7 +915,7 @@ Next: Sound Synthesis and Sampling (ai-sfx canon, file present), or a non-sfx bo
 ## [2026-11-07] library | Chain session: five books, one subagent each
 First session under the five-books rule (continue prompt PR #187, Mark: "chaining up to 5 books per chain session"). The books ran one after another, each in its own general-purpose subagent of about 150k tokens and 17 to 21 minutes: Designing Sound (T-20261107-13), Game Sound (-14), The Computer Music Tutorial (-15, ai-music), The Foley Grail (-16), The Sound Effects Bible (-17). Releases: sfxwright 0.1.12 to 0.1.15, readwright 0.51.1 to 0.55.0, everscout 0.12.8 to 0.12.11, musicwright 0.1.24; all installed. The main session stayed small (reports only).
 Stopped because: five books done. Step 2 (Judgment-call recheck) and step 4 (trigger evals) were not run.
-Repeated slips across the subagents: heredocs with doubled backslashes or apostrophes refused or broken (use Write or Edit); a Write to learnings.md refused for not reading first; a `find` over the books folder hangs (use books_folder).
+Repeated slips across the subagents: heredocs with doubled backslashes or apostrophes refused or broken (use Write or Edit); a Write to learnings.md refused for not reading first; a recursive file search for a book hangs (use books_folder).
 Next: every read-elsewhere row left is ai-sfx (Sound Synthesis and Sampling is next). A non-sfx book needs Mark to add one to the books folder.
 
 ## [2026-11-07] library | Sound Synthesis and Sampling into ai-sfx (T-20261107-18)

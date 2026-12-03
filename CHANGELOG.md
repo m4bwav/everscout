@@ -97,7 +97,7 @@ Plugin versions, newest first. Skill-level changes are in each skill's `CHANGELO
 
 ## 0.12.10 · 2026-11-07
 
-- `lit ingest` and `lit pick`: an author named in parentheses in the file name ("... (Vanessa Theme Ament).pdf") was dropped before the surname check, so the file was called another author's book and got a new folder and row. The check now reads the whole file name.
+- `lit ingest` and `lit pick`: an author named in parentheses in the file name (an author in parentheses after the title) was dropped before the surname check, so the file was called another author's book and got a new folder and row. The check now reads the whole file name.
 - ai-sfx distils Ament, *The Foley Grail* 3rd ed. (ch. 5, 10, 11): four vocab terms, one maker question; sfxwright 0.1.14.
 
 ## 0.12.9 · 2026-11-07
@@ -107,7 +107,7 @@ Plugin versions, newest first. Skill-level changes are in each skill's `CHANGELO
 
 ## 0.12.8 · 2026-11-07
 
-- `lit pick`: each read-elsewhere line names the folder file that holds the title (`file: ...`), so a book under a dotted publisher name (`The.MIT.Press.Game.Sound...pdf`) is found without a manual search.
+- `lit pick`: each read-elsewhere line names the folder file that holds the title (`file: ...`), so a book under a dotted publisher name (a dotted publisher-prefixed file name for Game Sound) is found without a manual search.
 - ai-sfx distils Collins, *Game Sound* (canon row distilled, Ohio State syllabus added as evidence): dynamic-audio, diegetic-sound, boredom-switch, mickey-mousing and preparatory-cue vocabulary, one process question on muted play.
 
 ## 0.12.7 · 2026-11-07
@@ -191,7 +191,7 @@ Plugin versions, newest first. Skill-level changes are in each skill's `CHANGELO
 ## 0.10.11 · 2026-11-03
 
 - `lit ingest` splits a trailing ` - Author Name` off file-name titles, as it already did `(Author Name)`.
-- because: *The GameDev Business Handbook - Michael Futter.pdf* was filed as `the-gamedev-business-handbook-michael` with the author in its title.
+- because: the file for The GameDev Business Handbook (Michael Futter) was filed as `the-gamedev-business-handbook-michael` with the author in its title.
 
 ## 0.10.10 · 2026-11-03
 
@@ -257,13 +257,13 @@ Plugin versions, newest first. Skill-level changes are in each skill's `CHANGELO
 
 ## 0.9.6 · 2026-11-02
 
-- `lit pick` splits CamelCase only in file names with no separators: 0.9.5 turned `FilmCraft Cinematography - Mike Goodridge.epub` into "film craft", so a book read on 2026-10-22 listed as unread. It now shows as maybe read.
+- `lit pick` splits CamelCase only in file names with no separators: 0.9.5 turned the file for FilmCraft: Cinematography (Mike Goodridge) into "film craft", so a book read on 2026-10-22 listed as unread. It now shows as maybe read.
 - `lit ingest` turns a release-style file name (`0198237901.Oxford.University.Press.USA.Epistemic.Injustice...Aug.2007`) into a title (leading ISBN, publisher, trailing date and release tag dropped) when the PDF's own title is junk, so the book folder is `epistemic-injustice-power-and-the-ethics`, not `0198237901-oxford-university-press-usa`.
 - because: the Epistemic Injustice run (skills/everscout-library/TESTS.md T-20261102-10).
 
 ## 0.9.5 · 2026-11-02
 
-- `lit pick` splits CamelCase file names (`GenerativeDeepLearning.pdf` is three words), so a file whose title a beat already distilled is no longer listed as unread.
+- `lit pick` splits CamelCase file names (a CamelCase file name for Generative Deep Learning is three words), so a file whose title a beat already distilled is no longer listed as unread.
 - because: the Essentials of Economics run (skills/everscout-library/TESTS.md T-20261102-9).
 
 ## 0.9.4 · 2026-11-02
