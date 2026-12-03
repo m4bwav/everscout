@@ -889,6 +889,51 @@ def github_releases_feed(repo):
     return f"https://github.com/{repo.strip('/')}/releases.atom"
 
 
+# ---- awesome lists: a curated GitHub README of links; each entry is an item, new ones are dated when first seen ----
+
+AWESOME_LINE = re.compile(r"^\s*(?:[-*+]|\d+\.)\s+.*?\[([^\]]+)\]\((https?://[^)\s]+)\)(.*)$")
+AWESOME_ROW = re.compile(r"^\s*\|.*?\[([^\]]+)\]\((https?://[^)\s]+)\)(.*)$")
+AWESOME_SKIP = re.compile(r"(?i)^(contents|table of contents|contributing|license|licence|footnotes|related lists?|"
+                          r"star history|sponsors?|acknowledg\w*)$")
+_MD_LINK = re.compile(r"\[([^\]]*)\]\([^)]*\)")
+
+
+def awesome_readme_url(repo, ref="HEAD"):
+    return f"https://raw.githubusercontent.com/{repo.strip('/')}/{ref}/README.md"
+
+
+def parse_awesome(text, feed_url="", first_seen=None):
+    """Entries of an awesome-list README (list items and table rows with a link, under their heading), as items.
+    first_seen maps an entry URL to the ISO time the scout first saw it; that is the item's published time."""
+    first_seen = first_seen or {}
+    items, sec, fence, seen = [], "", False, set()
+    for line in (text or "").splitlines():
+        if line.lstrip().startswith("```"):
+            fence = not fence
+            continue
+        if fence:
+            continue
+        h = re.match(r"^#{1,6}\s+(.*?)\s*#*\s*$", line)
+        if h:
+            sec = re.sub(r"^[^\w(]+", "", re.sub(r"[*_`]", "", _MD_LINK.sub(r"\1", h.group(1)))).strip()
+            continue
+        m = AWESOME_LINE.match(line) or AWESOME_ROW.match(line)
+        if not m or AWESOME_SKIP.match(sec):
+            continue
+        url = m.group(2).rstrip(".")
+        key = url.split("#")[0].rstrip("/").lower()
+        if key in seen:
+            continue
+        seen.add(key)
+        about = re.sub(r"!\[[^\]]*\]\([^)]*\)", " ", m.group(3))
+        about = " ".join(re.sub(r"<[^>]+>|[*_`|]", " ", _MD_LINK.sub(r"\1", about)).split()).lstrip("-:–— ").strip()
+        items.append({"id": f"awesome:{short_hash(key)}", "platform": "awesome", "kind": "post",
+                      "title": m.group(1).strip(), "author": "", "url": url, "published": first_seen.get(key, ""),
+                      "text": about, "media": [], "community": sec or "", "comments": None, "points": None,
+                      "feed": feed_url, "reddit_links": [], "key": key})
+    return items
+
+
 def google_news_feed(query, hl="en-US", gl="US"):
     q = urllib.parse.quote(query)
     ceid = f"{gl}:{hl.split('-')[0]}"

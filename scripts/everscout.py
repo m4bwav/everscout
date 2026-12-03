@@ -53,7 +53,7 @@ ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 import es_sources as S  # noqa: E402
 
-VERSION = "0.17.1"
+VERSION = "0.18.0"
 UTC = dt.timezone.utc
 
 DEFAULT_CONFIG = {
@@ -90,7 +90,7 @@ DEFAULT_CONFIG = {
 }
 
 STANCES = ("native", "open", "mixed", "hostile", "anti", "n/a", "unknown")
-KINDS = ("reddit", "rss", "youtube", "github", "hn", "news", "arxiv", "mastodon", "bluesky", "lemmy", "discourse", "huggingface", "discord", "web")
+KINDS = ("reddit", "rss", "youtube", "github", "hn", "news", "arxiv", "mastodon", "bluesky", "lemmy", "discourse", "huggingface", "discord", "awesome", "web")
 NOTE_KINDS = ("showcase", "workflow", "discussion", "release", "question", "postmortem", "analysis", "data", "news", "paper", "web", "book")
 DEFAULT_SECTIONS = ["What it is", "How it was made", "Reception and interest", "Why it matters", "Questions this raises"]
 ASKED_WORDS = ("how did you make", "how did you do", "what did you use", "what tools", "which tools", "what software",
@@ -651,6 +651,8 @@ def feed_urls(row, listings=("new",), t="week", since_days=3):
         return [(S.github_releases_feed(s), "new", "feed")]
     if k == "news":
         return [(S.google_news_feed(s), "new", "feed")]
+    if k == "awesome":  # owner/repo of a curated README of links (kb/platforms.md)
+        return [(S.awesome_readme_url(s), "new", "awesome")]
     if k == "arxiv":
         return [(S.arxiv_query_feed(s), "new", "feed")]
     if k == "hn":
@@ -713,6 +715,22 @@ def passes(item, spec="", mute=()):
     return not anyof or any(term_in(t, low) for t in anyof)
 
 
+def awesome_items(text, url, row):
+    """Entries of an awesome list, each dated by when the scout first saw it (a snapshot per list in local_root).
+    The first read is the baseline: its entries are dated 1970, so only entries added later reach a scan."""
+    name = row["source"].strip().strip("/").replace("/", "__") + ".json"
+    path = os.path.join(local_root(config()), "awesome", name)
+    snap = load_json(path, {})
+    stamp = "1970-01-01T00:00:00Z" if not snap else iso(now_utc())
+    items = S.parse_awesome(text, url)
+    for it in items:
+        snap.setdefault(it["key"], stamp)
+        it["published"] = snap[it["key"]]
+    if items:
+        save_json(path, snap)
+    return items
+
+
 def parse_with(parser, text, url, row):
     if parser == "reddit":
         return S.parse_reddit(text, url)
@@ -724,6 +742,8 @@ def parse_with(parser, text, url, row):
         return S.parse_huggingface(json.loads(text) if text.strip() else [], url)
     if parser == "arctic":
         return S.parse_arctic_posts(json.loads(text) if text.strip() else {}, url)
+    if parser == "awesome":
+        return awesome_items(text, url, row)
     if parser == "discord":
         return S.parse_discord_messages(json.loads(text) if text.strip() else [], url,
                                         guild_id=row["source"].split("/")[0], community=row.get("name") or "")
@@ -4397,8 +4417,10 @@ def cmd_lit_distill(a):
         write(lit_path(b), lit_render(b, meta, tiers, searches))
     rejected = sum(1 for c in changes if lit_change_status(c) == "rejected")
     # count every applied row; the note rows are a subset of it (Sound Effects Bible 2026-11-07 printed 3 of 4)
+    missing = f'not found (add it: lit add --beat {a.beat} --tier TIER --status distilled --title "{title}" ...)'
+    state = (row['status'] if row['status'] == 'skip' else 'distilled') if row else missing  # no nested quotes: 3.9+
     print(f"note {p}\n{len(applied) + len(for_note)} changes applied ({len(for_note)} written into the note), {rejected} rejected, {len(open_)} left proposed; "
-          f"list row {(row['status'] if row['status'] == 'skip' else 'distilled') if row else f'not found (add it: lit add --beat {a.beat} --tier TIER --status distilled --title "{title}" ...)'}")
+          f"list row {state}")
 
 
 def cmd_lit(a):

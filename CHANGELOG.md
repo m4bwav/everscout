@@ -2,6 +2,11 @@
 
 Plugin versions, newest first. Skill-level changes are in each skill's `CHANGELOG.md`; the session log is `ai-docs/log.md`.
 
+## 0.18.0 · 2026-12-03
+
+- New source kind `awesome`: a beat row `| owner/repo | awesome | ... |` watches an awesome list (a curated GitHub README of links). Each list or table entry becomes an item with its section as the community; code fences, the contents, contributing and license sections and anchors to the same page are skipped. The README carries no dates, so a snapshot per list under `<local_root>/awesome/` dates each entry when first seen; the first read is the baseline (dated 1970), so scans surface only entries added since. kb/platforms.md row; tests `AwesomeTests`. Reason: user request, so a beat can follow lists such as msb-msb/awesome-local-ai.
+- Fixed: a nested f-string in `lit distil`'s summary needed Python 3.12 and stopped the whole test suite on 3.11; the template literature test now ages its `*_checked` dates to today.
+
 ## 0.17.1 · 2026-11-29
 
 - Directory edition. New `dev/build_directory.py` writes `directory/`, the copy submitted to the Claude plugin directory, which refuses scripts and most non-Markdown files from unverified organizations: skills, `kb/` and `beats/` filtered to Markdown, text, JSON, YAML and raster images, minus AGENTS.md and CLAUDE.md, with a manifest whose description says the CLI lives in the GitHub repository, the icon, LICENSE and a README that opens with the same note. The build fails over 512 files or on a file over 250 KB. 144 files; `claude plugin validate directory` passes.
