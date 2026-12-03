@@ -8,6 +8,7 @@ import datetime as dt
 import io
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -710,6 +711,50 @@ class EngageTests(WorkspaceTest):
         E.save_ledger(cfg, [self.entry(1, questions=[first])])
         code, out, _ = self.run_cli("questions", "--beat", "test-beat", "--n", "10")
         self.assertNotIn(first, out)
+
+
+AWESOME_MD = """# Awesome Test [![b](https://awesome.re/badge.svg)](https://awesome.re)
+
+## Contents
+- [Engines](#engines)
+
+## \U0001F680 Engines
+- [Fastgen](https://github.com/acme/fastgen) - Quick **local** inference. [docs](https://acme.dev)
+- [Fastgen quickstart](https://github.com/acme/fastgen#quickstart) - same page
+```
+- [Not an entry](https://example.com/code)
+```
+
+## Guides
+| Guide | Notes |
+|---|---|
+| [Quantization 101](https://blog.example.com/quant) | Q4 vs Q8 |
+
+## Contributing
+- [Guidelines](https://github.com/acme/awesome/blob/main/CONTRIBUTING.md)
+"""
+
+
+class AwesomeTests(WorkspaceTest):
+    def test_parse(self):
+        items = S.parse_awesome(AWESOME_MD, "u")
+        self.assertEqual([i["title"] for i in items], ["Fastgen", "Quantization 101"])
+        self.assertEqual(items[0]["community"], "Engines")
+        self.assertEqual(items[0]["text"], "Quick local inference. docs")
+        self.assertEqual(items[1]["text"], "Q4 vs Q8")
+        self.assertEqual(E.feed_urls({"kind": "awesome", "source": "acme/awesome"})[0],
+                         ("https://raw.githubusercontent.com/acme/awesome/HEAD/README.md", "new", "awesome"))
+        self.assertIn("awesome", E.KINDS)
+
+    def test_first_read_is_baseline_then_new_entries_dated_now(self):
+        row = {"kind": "awesome", "source": "acme/awesome"}
+        first = E.parse_with("awesome", AWESOME_MD, "u", row)
+        self.assertTrue(all(i["published"].startswith("1970") for i in first))
+        more = AWESOME_MD.replace("## Guides", "- [Newgen](https://github.com/beta/newgen) - Added\n\n## Guides")
+        second = {i["title"]: i["published"] for i in E.parse_with("awesome", more, "u", row)}
+        self.assertTrue(second["Fastgen"].startswith("1970"))
+        self.assertTrue(second["Newgen"].startswith(str(dt.date.today().year)))
+        self.assertTrue(os.path.exists(os.path.join(self.tmp, "local", "awesome", "acme__awesome.json")))
 
 
 class FetcherTests(unittest.TestCase):
@@ -1727,6 +1772,7 @@ class LiteratureTests(WorkspaceTest):
         lp = os.path.join(self.bd, "literature.md")
         today = dt.date.today().isoformat()
         text = open(lp, encoding="utf-8").read().replace("_checked: never", "_checked: " + today)
+        text = re.sub(r"(?m)^(\w+_checked: )\d{4}-\d{2}-\d{2}$", r"\g<1>" + today, text)  # the template's dates age
         text = text.replace("| query | notes |\n|---|---|\n", "| query | notes |\n|---|---|\n| `subject:\"craft x\"` | test |\n")
         open(lp, "w", encoding="utf-8").write(text)
         code, out, _ = self.run_cli("lit", "check", "--beat", "test-beat")
