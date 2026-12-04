@@ -79,7 +79,7 @@ The rules come from research into platform policies, the 2025 r/changemyview AI 
 | `beats`, `beat-new <slug> --title [--scope --question ... --feeds]`, `beat-check <slug>` | list, scaffold (a caller such as evergreen can seed the scope and research questions), validate beats |
 | `leads --beat --since YYYY-MM-DD [--json]` | notes and reports since a date, newest first: leads for a caller's refresh to verify (evergreen reads these for a unit linked to a beat) |
 | `sources --beat`, `probe --beat [--save]` | list sources; fetch each once and report which fail |
-| `fetch --beat [--kinds] [--sources] [--listing new,top] [--max-age-days N] [--peek] [--json]` | fetch a beat's sources (paced, cached) and list new items; `--peek` reads without marking them seen |
+| `fetch --beat [--kinds] [--sources] [--listing new,top] [--max-age-days N] [--sort recent|signal] [--peek] [--json]` | fetch a beat's sources (paced, cached) and list new items; `--peek` reads without marking them seen; `--sort signal` ranks by vocabulary, capped comments and points, and age |
 | `thread <url>` | a thread with comments |
 | `search --kind reddit\|hn\|news\|arxiv --q ...` | search one platform |
 | `new-note <url> --beat --note-kind [--capture FILE --title --posted] [--rubric ...] [--force]` | scaffold a note, prefilled with the vocabulary it finds; `--capture` writes it from a page the user saved; refuses (exit 7) an item the notes already cover or a rubric with fit or novelty 0 |

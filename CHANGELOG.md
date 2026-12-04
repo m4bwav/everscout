@@ -2,6 +2,10 @@
 
 Plugin versions, newest first. Skill-level changes are in each skill's `CHANGELOG.md`; the session log is `ai-docs/log.md`.
 
+## 0.19.0 · 2026-12-03
+
+- `everscout.py fetch --sort signal` lists items by signal instead of newest first: `vocab_hits*16 + min(comments,150)/3 + min(points,500)/10`, times the beat's half-life age factor (`0.5 ** (age_days / half_life_days)`), shown as `sig N` per row. Items without counts score on vocabulary and age only. The default `--sort recent` output is unchanged. Tests `SignalSortTests`. Reason: technique harvest (ranking idea from awesome-llm-apps always_on_hn_briefing_agent, Apache-2.0, written fresh): a busy thread from last week sorted below a dead one from an hour ago.
+
 ## 0.18.0 · 2026-12-03
 
 - New source kind `awesome`: a beat row `| owner/repo | awesome | ... |` watches an awesome list (a curated GitHub README of links). Each list or table entry becomes an item with its section as the community; code fences, the contents, contributing and license sections and anchors to the same page are skipped. The README carries no dates, so a snapshot per list under `<local_root>/awesome/` dates each entry when first seen; the first read is the baseline (dated 1970), so scans surface only entries added since. kb/platforms.md row; tests `AwesomeTests`. Reason: user request, so a beat can follow lists such as msb-msb/awesome-local-ai.

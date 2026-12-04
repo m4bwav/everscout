@@ -53,7 +53,7 @@ ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 import es_sources as S  # noqa: E402
 
-VERSION = "0.18.0"
+VERSION = "0.19.0"
 UTC = dt.timezone.utc
 
 DEFAULT_CONFIG = {
@@ -1142,8 +1142,7 @@ def cmd_fetch(a):
         it["top"] = it["top"] or old.get("top", False)
         merged[it["id"]] = it
     save_json(items_path(cfg, b.slug), list(merged.values()))
-    out = allitems if a.all else new
-    out.sort(key=lambda i: i.get("published") or "", reverse=True)
+    out = sort_items(allitems if a.all else new, getattr(a, "sort", "recent"), b)
     if a.json:
         print(json.dumps(out, indent=1, ensure_ascii=False))
         return
@@ -1152,10 +1151,34 @@ def cmd_fetch(a):
     for i in out[: a.limit]:
         age = f"{i['age_hours']:>6}h" if i.get("age_hours") is not None else "     ?"
         score = f"{i['points']}p {i['comments']}c " if i.get("via") == "arcticshift" else ""
+        score += f"sig {i['signal']:g} " if "signal" in i else ""
         score += f"linked {i['elsewhere']}x elsewhere " if i.get("elsewhere") else ""
         score += f"dup of {i['dup_of']} " if i.get("dup_of") else ""
         print(f"{(i.get('published') or '')[:16]:<16} {i['source_kind']:<8} {str(i['community'])[:18]:<18} {age} "
               f"{'M' if i['media'] else ' '} {score}{i['title'][:70]}  {i['url']}")
+
+
+# Ranking idea from awesome-llm-apps always_on_hn_briefing_agent (Apache-2.0), written fresh.
+def signal_score(it, b, now=None):
+    """Capped additive blend times the beat's half-life age factor: vocabulary hits x16, comments capped at 150 (/3),
+    points capped at 500 (/10). An item without counts (most feeds) scores on vocabulary and age only."""
+    now = now or now_utc()
+    hits = sum(len(v) for v in vocab_match(b, f"{it.get('title') or ''} {it.get('text') or ''}").values())
+    base = hits * 16 + min(it.get("comments") or 0, 150) / 3 + min(it.get("points") or 0, 500) / 10
+    pub = S.parse_time(it.get("published"))
+    age_days = max(0.0, (now - pub).total_seconds() / 86400) if pub else 0.0
+    half_life = float(b.meta.get("half_life_days") or 30)
+    return round(base * 0.5 ** (age_days / half_life), 1)
+
+
+def sort_items(items, sort, b, now=None):
+    """`recent` (default): newest first, as before. `signal`: by signal_score, highest first, newest breaking ties."""
+    items = sorted(items, key=lambda i: i.get("published") or "", reverse=True)
+    if sort == "signal":
+        for it in items:
+            it["signal"] = signal_score(it, b, now)
+        items.sort(key=lambda i: i["signal"], reverse=True)  # stable: ties stay newest first
+    return items
 
 
 def shingles(text, k=4):
@@ -4454,6 +4477,8 @@ def main(argv=None):
     p.add_argument("--force", action="store_true"); p.add_argument("--save", action="store_true")
     p.add_argument("--reddit-reader", choices=["auto", "rss", "arcticshift"], help="override config reddit.reader")
     p = add("fetch", cmd_fetch, "fetch a beat's sources (paced, cached) and list new items"); p.add_argument("--beat")
+    p.add_argument("--sort", choices=["recent", "signal"], default="recent",
+                   help="recent: newest first; signal: vocabulary, capped comments and points, decayed by the beat's half-life")
     p.add_argument("--sources"); p.add_argument("--kinds"); p.add_argument("--listing", default="new"); p.add_argument("--t", default="week")
     p.add_argument("--max-age-days", type=float, default=3); p.add_argument("--all", action="store_true"); p.add_argument("--limit", type=int, default=200)
     p.add_argument("--force", action="store_true"); p.add_argument("--json", action="store_true")
