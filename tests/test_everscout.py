@@ -2506,6 +2506,48 @@ class LiteratureTests(WorkspaceTest):
                 E.beat_dirs(E.config())
 
 
+class SignalSortTests(unittest.TestCase):   # fetch --sort signal, 2026-12-03
+    class Beat:
+        meta = {"half_life_days": "7"}
+
+        def vocab(self):
+            return {"model": {"zeta-gen": [], "orbit-net": []}}
+
+    NOW = dt.datetime(2026, 12, 3, 12, tzinfo=dt.timezone.utc)
+    ITEMS = [
+        {"id": "a", "title": "zeta-gen beats orbit-net", "text": "", "published": "2026-12-03T11:00:00Z",
+         "points": None, "comments": None},
+        {"id": "b", "title": "a busy thread", "text": "", "published": "2026-12-01T12:00:00Z",
+         "points": 400, "comments": 300},
+        {"id": "c", "title": "an old hit", "text": "", "published": "2026-11-12T12:00:00Z",
+         "points": 5000, "comments": 0},
+    ]
+
+    def fresh(self):
+        return [dict(i) for i in self.ITEMS]
+
+    def test_caps(self):
+        b = self.Beat()
+        capped = E.signal_score({"title": "x", "points": 5000, "comments": 0, "published": "2026-12-03T12:00:00Z"}, b, self.NOW)
+        at_cap = E.signal_score({"title": "x", "points": 500, "comments": 0, "published": "2026-12-03T12:00:00Z"}, b, self.NOW)
+        self.assertEqual(capped, at_cap)
+        self.assertEqual(at_cap, 50.0)
+        self.assertEqual(E.signal_score({"title": "x", "comments": 300, "published": "2026-12-03T12:00:00Z"}, b, self.NOW), 50.0)
+
+    def test_order(self):
+        out = E.sort_items(self.fresh(), "signal", self.Beat(), self.NOW)
+        self.assertEqual([i["id"] for i in out], ["b", "a", "c"])
+        self.assertAlmostEqual(out[0]["signal"], 90 * 0.5 ** (2 / 7), places=1)
+        self.assertAlmostEqual(out[1]["signal"], 32 * 0.5 ** (1 / 24 / 7), places=1)
+
+    def test_recent_unchanged(self):
+        items = self.fresh()
+        old = sorted(self.fresh(), key=lambda i: i.get("published") or "", reverse=True)
+        out = E.sort_items(items, "recent", self.Beat(), self.NOW)
+        self.assertEqual(out, old)
+        self.assertTrue(all("signal" not in i for i in out))
+
+
 class NearDupeTests(unittest.TestCase):   # Manning IR sec. 19.6 shingling, 2026-11-03
     def test_cross_post_marks_the_later_copy(self):
         items = [{"id": "r:b", "published": "2026-11-02T10:00", "title": "I made a tiny roguelike in 7 days with a local model"},
