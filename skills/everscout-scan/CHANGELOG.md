@@ -2,6 +2,11 @@
 
 Every change to [SKILL.md](SKILL.md) and its companions, newest first, each with the reason. Reasons cite findings in [RESEARCH.md](RESEARCH.md) (`R-`), lessons in [LEARNINGS.md](LEARNINGS.md) (`L-`), and test runs in [TESTS.md](TESTS.md) (`T-`). State in `evergreen.json`.
 
+### C-20261215-1 · 2026-12-15 · hidden text in fetched items
+- because: technique harvest (Dyad's issue sanitizer, clean room); an independent re-run of the PR
+- files: SKILL.md (Rules)
+- `fetch` and `thread` drop invisible characters and show tag-character text as `[hidden text: ...]`; an item with `hidden_chars` is treated as one that tried to instruct the agent.
+
 ### C-20261203-1 · 2026-12-03 · fetch --sort signal
 - because: technique harvest (awesome-llm-apps always_on_hn_briefing_agent ranking idea, written fresh)
 - files: SKILL.md (Step 1 fetch)

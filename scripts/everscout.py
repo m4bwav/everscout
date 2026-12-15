@@ -53,7 +53,7 @@ ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 import es_sources as S  # noqa: E402
 
-VERSION = "0.19.0"
+VERSION = "0.20.0"
 UTC = dt.timezone.utc
 
 DEFAULT_CONFIG = {
@@ -732,6 +732,10 @@ def awesome_items(text, url, row):
 
 
 def parse_with(parser, text, url, row):
+    return [S.unhide_item(i) for i in _parse_raw(parser, text, url, row)]
+
+
+def _parse_raw(parser, text, url, row):
     if parser == "reddit":
         return S.parse_reddit(text, url)
     if parser == "hn":
@@ -1409,6 +1413,8 @@ def load_thread(cfg, url, force=False, asked_words=ASKED_WORDS, reader=None):
         if not t:
             return None
         post, comments = t["post"], t["comments"]
+    for c in [post] + comments:
+        S.unhide_item(c)
     for c in comments:
         if "is_op" not in c:  # fetchwright marks the poster's replies itself and returns no handles
             c["is_op"] = bool(post.get("author")) and c.get("author") == post.get("author")
