@@ -2,6 +2,10 @@
 
 Plugin versions, newest first. Skill-level changes are in each skill's `CHANGELOG.md`; the session log is `ai-docs/log.md`.
 
+## 0.20.0 · 2026-12-15
+
+- `fetch` and `thread` unhide fetched text (`es_sources.unhide`, `unhide_item`): invisible characters, bidi controls and marks (LRM, RLM, ALM) are dropped, Unicode tag-character text is decoded and shown as `[hidden text: ...]`, and the item records `hidden_chars`. ZWJ and ZWNJ stay only inside emoji sequences; a real subdivision flag (gbeng, gbsct, gbwls) is kept, any other tag run under a black flag is shown. One leading BOM and balanced isolates around plain text are stripped without counting, so clean items are not flagged. Reason: technique harvest (Dyad's issue sanitizer, clean room) and an independent re-run of the PR.
+
 ## 0.19.0 · 2026-12-03
 
 - `everscout.py fetch --sort signal` lists items by signal instead of newest first: `vocab_hits*16 + min(comments,150)/3 + min(points,500)/10`, times the beat's half-life age factor (`0.5 ** (age_days / half_life_days)`), shown as `sig N` per row. Items without counts score on vocabulary and age only. The default `--sort recent` output is unchanged. Tests `SignalSortTests`. Reason: technique harvest (ranking idea from awesome-llm-apps always_on_hn_briefing_agent, Apache-2.0, written fresh): a busy thread from last week sorted below a dead one from an hour ago.

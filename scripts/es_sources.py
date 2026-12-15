@@ -104,26 +104,38 @@ def parse_time(s):
 
 # Text a reader cannot see (idea: Dyad's issue sanitizer, met in its Open-Laudable rebrand; clean room). A fetched
 # title or comment can carry invisible characters, bidi controls that reorder what is shown (Trojan Source), or a
-# sentence in Unicode tag characters that a model decodes and a person never sees. The first two are dropped; tag
-# text is decoded and shown, marked, so the agent treats it as what it is. Joiners stay (emoji, Persian, Indic).
-HIDDEN_CHARS = re.compile("[\u00ad\u034f\u180e\u200b\u2060-\u2064\u202a-\u202e\u2066-\u2069\ufeff]")
-EMOJI_TAG_FLAG = re.compile("\U0001F3F4[\U000E0020-\U000E007E]+\U000E007F")  # England, Scotland, Wales
+# sentence in Unicode tag characters that a model decodes and a person never sees. The first two are dropped and
+# counted; tag text is decoded and shown, marked, so the agent treats it as what it is. A zero-width joiner or
+# non-joiner stays only inside an emoji sequence (harvestwright's audit rule); anywhere else it is dropped. Two
+# harmless habits are stripped without counting: one leading byte order mark, and balanced isolates (FSI, LRI,
+# RLI ... PDI) around plain text, which sites put around user names.
+HIDDEN_CHARS = re.compile("[\u00ad\u034f\u061c\u180e\u200b\u200e\u200f\u2060-\u2064\u202a-\u202e\u2066-\u2069\ufeff]")
+_EMOJI = "\u2600-\u27bf\u2b00-\u2bff\U0001F000-\U0001FAFF"
+STRAY_JOINER = re.compile(f"(?<![{_EMOJI}\ufe0f])[\u200c\u200d]|[\u200c\u200d](?![{_EMOJI}])")
+PLAIN_ISOLATE = re.compile("[\u2066-\u2068]([^\u061c\u200c-\u200f\u202a-\u202e\u2066-\u2069\U000E0000-\U000E007F]*)\u2069")
+# A real subdivision flag only: black flag, a 2-letter country and 1 to 4 lowercase letters or digits as tag
+# characters, then CANCEL TAG (gbeng, gbsct, gbwls, usca). Any other tag run is decoded and shown.
+EMOJI_TAG_FLAG = re.compile("\U0001F3F4[\U000E0061-\U000E007A]{2}[\U000E0030-\U000E0039\U000E0061-\U000E007A]{1,4}"
+                            "\U000E007F")
 TAG_RUN = re.compile("[\U000E0000-\U000E007F]+")
 
 
 def _unhide_part(s):
-    n = len(HIDDEN_CHARS.findall(s)) + sum(len(r) for r in TAG_RUN.findall(s))
+    n = len(HIDDEN_CHARS.findall(s)) + len(STRAY_JOINER.findall(s)) + sum(len(r) for r in TAG_RUN.findall(s))
 
     def show(m):
         text = "".join(chr(ord(c) - 0xE0000) for c in m.group(0) if 0xE0020 <= ord(c) <= 0xE007E).strip()
         return f" [hidden text: {text}] " if text else ""
-    return TAG_RUN.sub(show, HIDDEN_CHARS.sub("", s)), n
+    return TAG_RUN.sub(show, HIDDEN_CHARS.sub("", STRAY_JOINER.sub("", s))), n
 
 
 def unhide(s):
     """(s as a person sees it, with tag-character text shown as '[hidden text: ...]'; characters changed)."""
     if not s or s.isascii():
         return s, 0
+    if s.startswith("\ufeff"):
+        s = s[1:]  # one leading byte order mark: an encoding habit, not hidden text
+    s = PLAIN_ISOLATE.sub(lambda m: m.group(1), s)
     parts, flags = EMOJI_TAG_FLAG.split(s), EMOJI_TAG_FLAG.findall(s)
     out, total = [], 0
     for i, part in enumerate(parts):
