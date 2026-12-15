@@ -102,6 +102,50 @@ def parse_time(s):
         return None
 
 
+# Text a reader cannot see (idea: Dyad's issue sanitizer, met in its Open-Laudable rebrand; clean room). A fetched
+# title or comment can carry invisible characters, bidi controls that reorder what is shown (Trojan Source), or a
+# sentence in Unicode tag characters that a model decodes and a person never sees. The first two are dropped; tag
+# text is decoded and shown, marked, so the agent treats it as what it is. Joiners stay (emoji, Persian, Indic).
+HIDDEN_CHARS = re.compile("[\u00ad\u034f\u180e\u200b\u2060-\u2064\u202a-\u202e\u2066-\u2069\ufeff]")
+EMOJI_TAG_FLAG = re.compile("\U0001F3F4[\U000E0020-\U000E007E]+\U000E007F")  # England, Scotland, Wales
+TAG_RUN = re.compile("[\U000E0000-\U000E007F]+")
+
+
+def _unhide_part(s):
+    n = len(HIDDEN_CHARS.findall(s)) + sum(len(r) for r in TAG_RUN.findall(s))
+
+    def show(m):
+        text = "".join(chr(ord(c) - 0xE0000) for c in m.group(0) if 0xE0020 <= ord(c) <= 0xE007E).strip()
+        return f" [hidden text: {text}] " if text else ""
+    return TAG_RUN.sub(show, HIDDEN_CHARS.sub("", s)), n
+
+
+def unhide(s):
+    """(s as a person sees it, with tag-character text shown as '[hidden text: ...]'; characters changed)."""
+    if not s or s.isascii():
+        return s, 0
+    parts, flags = EMOJI_TAG_FLAG.split(s), EMOJI_TAG_FLAG.findall(s)
+    out, total = [], 0
+    for i, part in enumerate(parts):
+        text, n = _unhide_part(part)
+        out.append(text + (flags[i] if i < len(flags) else ""))
+        total += n
+    text = "".join(out)
+    return (text.strip() if s == s.strip() else text), total
+
+
+def unhide_item(item):
+    """Unhide an item's title and text in place; record how many characters were hidden as 'hidden_chars'."""
+    total = 0
+    for k in ("title", "text"):
+        if isinstance(item.get(k), str):
+            item[k], n = unhide(item[k])
+            total += n
+    if total:
+        item["hidden_chars"] = item.get("hidden_chars", 0) + total
+    return item
+
+
 def strip_html(s):
     s = html.unescape(s or "")
     s = re.sub(r"(?is)<(script|style)[^>]*>.*?</\1>", " ", s)
