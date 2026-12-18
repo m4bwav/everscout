@@ -2,6 +2,10 @@
 
 Every change to [SKILL.md](SKILL.md) and its companions, newest first, each with the reason. Reasons cite findings in [RESEARCH.md](RESEARCH.md) (`R-`), lessons in [LEARNINGS.md](LEARNINGS.md) (`L-`), and test runs in [TESTS.md](TESTS.md) (`T-`). State in `evergreen.json`.
 
+### C-20261218-1 · 2026-12-18 · Reddit RSS end is past: 2026-11-17, `.json` needs login
+- because: R-20261218-1
+- files: SKILL.md Step 2 (and directory copy), ../../kb/conduct.md Reddit row and its synced copies, RESEARCH.md
+
 ### C-20261119-1 · 2026-11-19 · Past-instance questions, draft-check, verbatim thank-you notes (The Mom Test)
 - because: Fitzpatrick, The Mom Test (2013), pp. 19-22, 32-33, 117-118, 128-130
 - files: SKILL.md Step 3 (run `ES draft-check`, drop questions the post answers) and the thank-you route (quote the maker verbatim in `--note`, update the beat on a surprise); ../../kb/conduct.md rules 7 and 9; scripts/everscout.py `draft-check` and a beat-check warning on hypothetical seeds; tests.
