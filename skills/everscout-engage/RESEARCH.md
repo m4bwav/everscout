@@ -65,6 +65,13 @@ Best sources: the platforms' own docs and rules pages, r/redditdev, bsky.network
 
 ## Findings log
 
+### R-20261218-1 · 2026-12-18 · Subject: Reddit RSS actually stopped 2026-11-17; HN rules unchanged; no new subreddit bans
+- Summary: Reddit's logged-out RSS kept working past the announced 2026-11-13 and stopped on the evening of 2026-11-17 (UTC); subreddit, user, comment, search and old.reddit feeds return Not Found, and old.reddit and `.json` pages need a login (Feeder, checked 11-23; a vendor source, no Reddit statement on the exact day). HN guidelines unchanged (no generated or AI-edited text, no automated posting). No new subreddit AI-comment bans found since r/opensource (10-24). Tooling: Reddit MCP servers (jordanburke, Arindam200, netixc) still expose reply tools, the anti-pattern; nothing to adopt. Testing: Langfuse (2026-12-01) and agent-exam back routing evals with near-miss negatives run k>=3, which the suite already does.
+- Track: subject, tooling, practice, testing
+- Sources: https://feeder.co/knowledge-base/rss-feed-creation/reddit-rss-shutdown/, https://thenextweb.com/news/reddit-rss-feeds-shut-down-old-reddit-ai-scraping, https://news.ycombinator.com/newsguidelines.html, https://github.com/jordanburke/reddit-mcp-server, https://langfuse.com/blog/2026-12-01-how-to-evaluate-an-agent-skill
+- Magnitude: 0.15 (a date in SKILL.md and the conduct table goes from future to past; behaviour unchanged)
+- Applied: C-20261218-1
+
 ### R-20261106-1 · 2026-11-06 · Quiet: Reddit dates hold on secondary coverage
 - Summary: No report of delay: RSS ends 2026-11-13, new API requests closed 2026-10-31; Reddit's own post unread, and an update is due 11-10. Commission's final Art. 50 guidelines (2026-07-20) noted, non-binding, 50(4) text unread. No new community AI rule since r/opensource. Tooling, practice, testing: nothing new; skills.sh and MCP registry not checked.
 - Track: subject. Sources: https://decrypt.co/379892/reddit-killing-rss-feeds-public-api-access-ai-scrapers, https://www.dirittobancario.it/wp-content/uploads/2026/07/Communication-European-Commission-20-July-2026.pdf
