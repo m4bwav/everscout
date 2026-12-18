@@ -48,6 +48,13 @@ Best sources: arXiv papers with code, the Tow Center and EBU studies on AI answe
 
 ## Findings log
 
+### R-20261218-1 · 2026-12-18 · Quiet check: citation accuracy still weak, non-English worse
+- Summary: arXiv 2605.22785 (six chatbots, 2,100 BBC-based questions, Feb 2026) finds accuracy lowest in Hindi (79% vs 89-91%), an Anglophone retrieval bias; consistent with abstain-and-cite. No new abstention or CRAG method since 2026-10-30. Tooling, testing: nothing new.
+- Track: subject (others quiet)
+- Sources: https://arxiv.org/pdf/2605.22785
+- Magnitude: 0.1
+- Applied: none (note)
+
 ### R-20261030-1 · 2026-10-30 · Quiet check: abstention and citation checking still the consensus
 
 - Summary: subject: recent grounded-QA work agrees with the current design. CiteGuard-RAG (arXiv 2609.15830, September 2026, self-reported) credits a citation-validation step for most of its gain (98.3 percent valid citations, 12.3 percent without it); GRACE (arXiv 2601.04525) trains grounding and abstention together. Both back the cite-or-abstain rule; nothing changes a claim. Tooling: nothing new. Practice: nothing new. Testing: nothing new.

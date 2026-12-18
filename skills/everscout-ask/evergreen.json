@@ -14,8 +14,8 @@
   "topic": "answering questions from a personal monitoring knowledge base with retrieval grading, web fallback and faithful citation",
   "tier": "medium",
   "interval_days": 30.0,
-  "last_checked": "2026-10-30",
-  "next_due": "2026-12-03",
+  "last_checked": "2026-12-18",
+  "next_due": "2027-01-21",
   "verify_at_use": false,
   "volatile_claims": [],
   "contradiction": null,
@@ -38,12 +38,18 @@
       "m": 0.1,
       "interval_after": 30.0,
       "note": "quiet: abstention and citation checking still consensus; cost: searches 1 · fetches 0 · tool calls 2"
+    },
+    {
+      "date": "2026-12-18",
+      "m": 0.1,
+      "interval_after": 30.0,
+      "note": "quiet; non-English citation accuracy gap noted; cost: searches 1 · fetches 0 · tool calls 2"
     }
   ],
   "counts": {
     "learnings": 1,
     "changes": 1,
-    "research": 3,
+    "research": 4,
     "tests": 2
   },
   "consolidate_every": 25,

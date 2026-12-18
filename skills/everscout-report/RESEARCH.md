@@ -55,6 +55,13 @@ Best sources: the platforms' own docs and rules pages, r/redditdev, bsky.network
 
 ## Findings log
 
+### R-20261218-1 · 2026-12-18 · Practice: AI underrates fresh, local weak signals
+- Summary: Singapore's Centre for Strategic Futures (Aug 2026) reports AI tends to underrate signals that are recent or localised, so it uses AI mainly to analyse human-found signals; BCG (2026) and the OECD/WEF maturity framing agree on a hybrid: automated breadth, human sensemaking. Supports the report's existing rule that new, single-source items get flagged rather than ranked down. Tooling and testing: nothing new.
+- Track: practice (subject, tooling, testing quiet)
+- Sources: https://www.csf.gov.sg/media-centre/honing-our-edge/, https://www.bcg.com/publications/2026/ai-transforming-strategic-foresight
+- Magnitude: 0.2
+- Applied: none (note)
+
 ### R-20261030-1 · 2026-10-30 · Quiet check: horizon scanning and radar methods unchanged
 
 - Summary: subject: no new method since 2026-09-26; the Nesta agentic signal scout write-up (score then write, two agents) stays the closest practice reference and repeats that agent behaviour drift must be tracked. Tooling: last30days-skill v3.29 to v3.31 (2026-10-22 to 10-27) are lane fixes (YouTube, TikTok, GitHub metrics vs comments, undated web results kept); nothing to borrow for reports. Testing: nothing new. Reddit RSS still ends 2026-11-13 (the scan skill owns that).
