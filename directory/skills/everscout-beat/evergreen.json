@@ -13,23 +13,28 @@
   "source": "https://github.com/m4bwav/everscout",
   "topic": "how to define a subject for continuous community monitoring, which platforms and communities can be read and engaged with, and how their access rules change",
   "tier": "fast",
-  "interval_days": 14,
-  "last_checked": "2026-11-06",
-  "next_due": "2026-10-10",
+  "interval_days": 9.33,
+  "last_checked": "2026-12-21",
+  "next_due": null,
   "verify_at_use": true,
   "volatile_claims": [
     {
-      "claim": "Reddit logged-out Atom feeds answer at about one request a minute",
-      "checked": "2026-11-06",
-      "recheck_days": 30
+      "claim": "Arctic Shift has been down since 2026-12-17 (no return date); Reddit's logged-out feeds ended 2026-11-17",
+      "checked": "2026-12-21",
+      "recheck_days": 7
     },
     {
-      "claim": "Bluesky searchPosts needs login; profile RSS and getFeed are public",
-      "checked": "2026-09-26",
+      "claim": "Bluesky searchPosts is 403 on public.api.bsky.app and one page only without login on api.bsky.app; profile RSS and getFeed are public",
+      "checked": "2026-12-21",
       "recheck_days": 60
     },
     {
-      "claim": "GDELT DOC 2.0 TimelineVol/TimelineVolRaw are keyless, cover the last three months, and ask for one request every 5 s; Wikimedia per-article pageviews are keyless",
+      "claim": "Wikimedia per-article pageviews are keyless",
+      "checked": "2026-12-21",
+      "recheck_days": 60
+    },
+    {
+      "claim": "GDELT DOC 2.0 TimelineVol/TimelineVolRaw are keyless, cover the last three months, and ask for one request every 5 s",
       "checked": "2026-09-27",
       "recheck_days": 60
     }
@@ -54,12 +59,18 @@
       "m": 0.0,
       "interval_after": null,
       "note": "use-time claims pass: one Atom request answered 200; the pace was not re-measured. cost: fetches 1"
+    },
+    {
+      "date": "2026-12-21",
+      "m": 0.4,
+      "interval_after": null,
+      "note": "Reddit listings gone, Arctic Shift down, Bluesky search corrected; GDELT unconfirmed (429); cost: searches 3 · fetches 12 · tool calls 8"
     }
   ],
   "counts": {
     "learnings": 6,
     "changes": 2,
-    "research": 1,
+    "research": 2,
     "tests": 1
   },
   "consolidate_every": 25,

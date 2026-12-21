@@ -292,11 +292,13 @@ class WorkspaceTest(unittest.TestCase):
         os.makedirs(os.path.join(self.home, "beats"))
         cfg = {"contact": "test@example.org", "data_root": os.path.join(self.tmp, "data"), "local_root": os.path.join(self.tmp, "local"),
                "beat_dirs": [os.path.join(self.home, "beats")], "pace": {"hosts": {"default": 0, "www.reddit.com": 0}},
-               "reddit": {"reader": "rss"}}  # auto turns to Arctic Shift on 2026-11-13; the RSS tests pin the feeds
+               "reddit": {"reader": "rss"}}  # auto turns to Arctic Shift on 2026-11-17; the RSS tests pin the feeds
         with open(os.path.join(self.home, "config.json"), "w", encoding="utf-8") as f:
             json.dump(cfg, f)
         self.env = mock.patch.dict(os.environ, {"EVERSCOUT_HOME": self.home})
         self.env.start()
+        self.rss_end = mock.patch.object(E, "REDDIT_RSS_END", dt.date(2999, 1, 1))  # the RSS tests run as before the end
+        self.rss_end.start()
         self.run_cli("beat-new", "test-beat", "--title", "Test beat")
         bd = os.path.join(self.home, "beats", "test-beat")
         with open(os.path.join(bd, "sources.md"), "w", encoding="utf-8") as f:
@@ -309,6 +311,7 @@ class WorkspaceTest(unittest.TestCase):
         self.bd = bd
 
     def tearDown(self):
+        self.rss_end.stop()
         self.env.stop()
         shutil.rmtree(self.tmp, ignore_errors=True)
 
@@ -324,6 +327,20 @@ class WorkspaceTest(unittest.TestCase):
 
     def cfg(self):
         return E.config()
+
+
+class RedditFeedsEndedTest(WorkspaceTest):
+    def test_fetch_skips_reddit_feeds_after_they_ended(self):
+        urls = []
+
+        def get(_self, url, **kw):
+            urls.append(url)
+            return "", False, 404
+        with mock.patch.object(E, "REDDIT_RSS_END", dt.date(2000, 1, 1)), mock.patch.object(S.Fetcher, "get", get):
+            code, out, err = self.run_cli("fetch", "--beat", "test-beat", "--listing", "new,top")
+        self.assertTrue(urls, "the other sources are still read")
+        self.assertFalse([u for u in urls if "reddit.com" in u])
+        self.assertIn("1 Reddit sources were skipped", err)
 
 
 class BeatTests(WorkspaceTest):

@@ -53,7 +53,7 @@ ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 import es_sources as S  # noqa: E402
 
-VERSION = "0.20.0"
+VERSION = "0.20.1"
 UTC = dt.timezone.utc
 
 DEFAULT_CONFIG = {
@@ -253,7 +253,7 @@ def fetcher(cfg):
     return f
 
 
-REDDIT_RSS_END = dt.date(2026, 11, 13)  # Reddit's logged-out feeds stop answering (kb/platforms.md)
+REDDIT_RSS_END = dt.date(2026, 11, 17)  # Reddit's logged-out feeds stopped answering (kb/platforms.md)
 
 
 def reddit_reader(cfg):
@@ -1036,8 +1036,10 @@ def cmd_fetch(a):
             jobs.append((items, r, "new"))
     reddit_new = [r for r in rows if r["kind"] == "reddit" and "new" in listings and reader == "rss"]
     if reddit_new and dt.datetime.now(UTC).date() >= REDDIT_RSS_END:
-        note("Reddit ended its logged-out feeds on 2026-11-13: set reddit.reader to arcticshift or auto in config.json "
-             "to read Reddit through the Arctic Shift archive (kb/platforms.md), or rely on captures")
+        note(f"Reddit ended its logged-out feeds on {REDDIT_RSS_END}, so {len(reddit_new)} Reddit sources were skipped: set "
+             "reddit.reader to arcticshift or auto in config.json to read Reddit through the Arctic Shift archive "
+             "(kb/platforms.md), or rely on captures")
+        reddit_new = []  # every request would be a 404, each one paced 45 s apart
     for batch in plan_reddit_batches(reddit_new, rates, a.max_age_days, cfg):
         if len(batch) == 1:
             r = batch[0]
@@ -1073,8 +1075,8 @@ def cmd_fetch(a):
             note(f"discord {r['source']}: skipped, DISCORD_BOT_TOKEN is not set (kb/discord.md)")
             continue  # a tokenless request is a 401, and 401s count toward Discord's invalid-request ban
         for url, listing, parser in feed_urls(r, listings if r["kind"] == "reddit" else ("new",), a.t, a.max_age_days):
-            if r["kind"] == "reddit" and (listing == "new" or reader != "rss"):
-                continue  # planned above
+            if r["kind"] == "reddit" and (listing == "new" or reader != "rss" or dt.datetime.now(UTC).date() >= REDDIT_RSS_END):
+                continue  # planned above, or a feed that has ended
             items = get_items(url, parser, r, f"{r['kind']} {r['source']}")
             if r["kind"] == "youtube":
                 yt_tried += 1

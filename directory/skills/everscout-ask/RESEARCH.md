@@ -48,6 +48,13 @@ Best sources: arXiv papers with code, the Tow Center and EBU studies on AI answe
 
 ## Findings log
 
+### R-20261218-1 · 2026-12-18 · Quiet check: citation accuracy still weak, non-English worse
+- Summary: arXiv 2605.22785 (six chatbots, 2,100 BBC-based questions, Feb 2026) finds accuracy lowest in Hindi (79% vs 89-91%), an Anglophone retrieval bias; consistent with abstain-and-cite. No new abstention or CRAG method since 2026-10-30. Tooling, testing: nothing new.
+- Track: subject (others quiet)
+- Sources: https://arxiv.org/pdf/2605.22785
+- Magnitude: 0.1
+- Applied: none (note)
+
 ### R-20261030-1 · 2026-10-30 · Quiet check: abstention and citation checking still the consensus
 
 - Summary: subject: recent grounded-QA work agrees with the current design. CiteGuard-RAG (arXiv 2609.15830, September 2026, self-reported) credits a citation-validation step for most of its gain (98.3 percent valid citations, 12.3 percent without it); GRACE (arXiv 2601.04525) trains grounding and abstention together. Both back the cite-or-abstain rule; nothing changes a claim. Tooling: nothing new. Practice: nothing new. Testing: nothing new.
@@ -72,3 +79,11 @@ Best sources: arXiv papers with code, the Tow Center and EBU studies on AI answe
 - source: https://arxiv.org/pdf/2409.06595
 - magnitude: new
 - led to: C-20260926-1
+
+### R-20261203-1 · 2026-12-03 · Model per research phase (note, unmeasured)
+- source: https://github.com/Shubhamsaboo/awesome-llm-apps/tree/main/advanced_ai_agents/single_agent_apps/research_agent_gemini_interaction_api (Apache-2.0)
+- magnitude: minor
+- led to: none yet
+- harvestwright: alla-research-bg https://github.com/Shubhamsaboo/awesome-llm-apps tier A 2026-12-03
+
+A cheap fast model plans and a larger one synthesizes; the user drops plan items before the costly research phase. The source measures nothing. For everscout: recall, grading and triage are mechanical and could go to a cheaper subagent model, with answer and report synthesis kept on the main model. Try it only as an A/B on one saved question (same `DATA/answers/` file as the reference) before writing it into a SKILL.md. The source's background mode keeps the job id in memory and polls for 300 s; everscout's on-disk state plus everscout-beat L-001 already cover resuming.

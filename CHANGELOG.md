@@ -2,6 +2,11 @@
 
 Plugin versions, newest first. Skill-level changes are in each skill's `CHANGELOG.md`; the session log is `ai-docs/log.md`.
 
+## 0.20.1 · 2026-12-21
+
+- `fetch` no longer requests Reddit's logged-out feeds, which ended on 2026-11-17: with the default `reddit.reader` it skips the Reddit rows and says how many, instead of waiting 45 s on each 404. `auto` switches on the same date.
+- `kb/platforms.md`: Reddit feeds marked ended, the Arctic Shift archive marked down since 2026-12-17, Bluesky post search corrected. Evergreen refresh of everscout-beat, everscout-library and everscout-scan.
+
 ## 0.20.0 · 2026-12-15
 
 - `fetch` and `thread` unhide fetched text (`es_sources.unhide`, `unhide_item`): invisible characters, bidi controls and marks (LRM, RLM, ALM) are dropped, Unicode tag-character text is decoded and shown as `[hidden text: ...]`, and the item records `hidden_chars`. ZWJ and ZWNJ stay only inside emoji sequences; a real subdivision flag (gbeng, gbsct, gbwls) is kept, any other tag run under a black flag is shown. One leading BOM and balanced isolates around plain text are stripped without counting, so clean items are not flagged. Reason: technique harvest (Dyad's issue sanitizer, clean room) and an independent re-run of the PR.

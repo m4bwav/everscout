@@ -47,7 +47,7 @@ The raw cache (feeds and threads) is purged after 48 hours by `ES retention`; th
 
 ## G. Reddit threads without a listing, and captures
 
-Plan: `ai-docs/plans/2026-10-16-reddit-discovery-after-arctic-shift.md` in the repository. Reddit's feeds end 2026-11-13 and Arctic Shift is expected to stop collecting in March 2027; after that no listing names a subreddit's threads, and discovery covers less. Expect it.
+Plan: `ai-docs/plans/2026-10-16-reddit-discovery-after-arctic-shift.md` in the repository. Reddit's feeds ended 2026-11-17 and Arctic Shift, down since 2026-12-17, is expected to stop collecting in March 2027; after that no listing names a subreddit's threads, and discovery covers less. Expect it.
 
 1. Pickup runs inside `ES fetch`: every Reddit thread link in a non-Reddit item (Hacker News, Bluesky, Mastodon, Lemmy, newsletters, YouTube descriptions) is kept 14 days in the beat's state with the items that linked it. A listed Reddit item that was linked gets `elsewhere: N` in the fetch JSON: count it toward importance.
 2. `ES discover list --beat <slug>` prints the coverage line (threads found, in the beat's subreddits, also listed, noted, held; and how many of the Reddit threads noted in the last 14 days pickup also found), the fetchwright reads used this scan, the ready threads ranked by mentions, vocabulary and showcase words, and the captures wanted. `--json` for triage, `--all` for every entry. A thread is held until 24 hours after its first link, because a thread hours old is not in Google's index yet and fetchwright cannot read it.
