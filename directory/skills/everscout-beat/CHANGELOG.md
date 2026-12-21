@@ -2,6 +2,11 @@
 
 Every change to [SKILL.md](SKILL.md) and its companions, newest first, each with the reason. Reasons cite findings in [RESEARCH.md](RESEARCH.md) (`R-`), lessons in [LEARNINGS.md](LEARNINGS.md) (`L-`), and test runs in [TESTS.md](TESTS.md) (`T-`). State in `evergreen.json`.
 
+### C-20261221-1 · 2026-12-21 · Reddit and Bluesky access rows
+- because: R-20261221-1
+- files: references/kb/platforms.md (synced)
+- Reddit's feeds are marked ended, Arctic Shift down since 2026-12-17, Bluesky search corrected. Plugin 0.20.1.
+
 ### C-20261113-1 · 2026-11-13 · Craft of Research rules
 - because: Booth, Colomb and Williams, The Craft of Research, 3rd ed. (2008), ch. 3-6, 8-12, 14; book rule, unverified on our tools
 - files: references/procedure.md (A1, A2), kb/method.md, kb/SCHEMA.md

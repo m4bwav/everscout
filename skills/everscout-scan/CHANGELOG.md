@@ -2,6 +2,11 @@
 
 Every change to [SKILL.md](SKILL.md) and its companions, newest first, each with the reason. Reasons cite findings in [RESEARCH.md](RESEARCH.md) (`R-`), lessons in [LEARNINGS.md](LEARNINGS.md) (`L-`), and test runs in [TESTS.md](TESTS.md) (`T-`). State in `evergreen.json`.
 
+### C-20261221-1 · 2026-12-21 · Reddit lane: feeds ended, archive down
+- because: R-20261221-1, R-20261221-2
+- files: SKILL.md (Step 1, Rules), references/procedure.md (section G), references/kb/platforms.md (synced)
+- States that the feeds ended 2026-11-17 and that Arctic Shift is down, and what to do meanwhile. `fetch` with the default reader skips Reddit rows instead of pacing through 404s. Bluesky search row corrected. Plugin 0.20.1.
+
 ### C-20261215-1 · 2026-12-15 · hidden text in fetched items
 - because: technique harvest (Dyad's issue sanitizer, clean room); an independent re-run of the PR
 - files: SKILL.md (Rules)

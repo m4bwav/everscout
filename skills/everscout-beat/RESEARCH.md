@@ -7,9 +7,9 @@ Topic: how to define a subject for continuous community monitoring, which platfo
 ## Current understanding
 
 - A beat is five markdown files plus a study outline; the watch list is the part that rots fastest (communities rename, rules change, platforms close routes).
-- Keyless routes that work on 2026-09-26: Reddit Atom feeds (about one request a minute), Hacker News Algolia, Mastodon tag and account RSS, Lemmy and PieFed, Discourse, YouTube channel RSS, GitHub atom, arXiv, Hugging Face JSON, Bluesky profile RSS and feed generators, blogs and newsletters (ai-docs/research/2026-09-26-platform-access.md).
+- Keyless routes that worked on 2026-09-26 (Bluesky rechecked 2026-12-21): Hacker News Algolia, Mastodon tag and account RSS, Lemmy and PieFed, Discourse, YouTube channel RSS, GitHub atom, arXiv, Hugging Face JSON, Bluesky profile RSS and feed generators, blogs and newsletters (ai-docs/research/2026-09-26-platform-access.md).
 - Closed or forbidden: X, Threads search, Instagram, TikTok, Discord, Telegram scraping, Bandcamp scraping, SoundCloud API.
-- Bluesky searchPosts needs login since 2025; Reddit plans to restrict the Data API gradually (announced 2026-08-05; feeds not mentioned).
+- Reddit has no working listing route on 2026-12-21: its feeds ended 2026-11-17 and Arctic Shift is down (R-20261221-1). Bluesky searchPosts is not usable without login beyond one page.
 - Two-phase discovery (seed searches find communities, then each is read) is the pattern last30days and GummySearch used (prior-art note).
 - Community stances on AI and on questions move monthly: the CHI 2025 study found AI rules doubling in 16 months, 55 percent of them bans.
 
@@ -17,7 +17,7 @@ The full evidence is in the repository's research notes: `ai-docs/research/2026-
 
 ## Open questions
 
-- Does Reddit's Devvit migration (deadline 2026-12-31) touch the logged-out RSS feeds?
+- Is Arctic Shift back, and does GDELT answer again without a key?
 - Which Bluesky feed generators are stable enough to rely on per subject?
 - Is there a keyless way to discover Mastodon tags across instances beyond per-instance hashtag search?
 
@@ -56,6 +56,13 @@ Testing:
 Best sources: the platforms' own docs and rules pages, r/redditdev, bsky.network docs, docs.joinmastodon.org, the HN guidelines, arXiv and ACM for the studies. Noisy: vendor blogs selling Reddit data access (read with care), SEO lists of "best subreddits".
 
 ## Findings log
+
+### R-20261221-1 · 2026-12-21 · Access routes: Reddit listings gone, Bluesky search half open
+- Summary: live checks. Reddit Atom feeds answer 404 (ended 2026-11-17); Arctic Shift has been down since 2026-12-17 with no return date. Bluesky profile RSS and `getFeed` answer without login; `searchPosts` is 403 on the public host, and on `api.bsky.app` serves one page without login and refuses the cursor. Wikimedia per-article pageviews answer without a key. GDELT refused every request with 429 and its "one every 5 seconds" message, spaced from 12 seconds to several minutes, so its keyless claim could not be confirmed and stays due. Reddit's app registration cutoff is 2027-01-12. Tooling, practice, testing: nothing new adopted.
+- Track: subject, tooling
+- Sources: live requests, https://github.com/ArthurHeitmann/arctic_shift/issues/99, https://data365.co/news/reddit-data-api-shutdown-bounty-deadline, https://docs.bsky.app/docs/api/app-bsky-feed-search-posts
+- Magnitude: 0.4 (a core source kind has no listing route today)
+- Applied: C-20261221-1
 
 ### R-20260927-1 · 2026-09-27 · Beat statistics
 - Summary: a beat keeps a metric catalog (`metrics.md`) and an append-only long-form series (`DATA/stats/series.csv`); metrics are chosen from research questions (GQM), pass an actionability test (Lean Analytics), carry an Admiralty grade, and move candidate, active, archived with explicit thresholds; GDELT DOC 2.0 and Wikimedia pageviews are keyless series sources, Google Trends is scrape-only. Full note: `ai-docs/research/2026-09-27-beat-statistics.md`.

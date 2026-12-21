@@ -42,7 +42,7 @@ Feeds and documented public endpoints only, no keys needed:
 
 | kind | example `source` |
 |---|---|
-| reddit | `r/aivideo` (logged-out Atom feeds, about one request a minute, until Reddit ends them on 2026-11-13; or, if you opt in with `reddit.reader` in config, the Arctic Shift archive, a third-party copy of Reddit with grey legal footing: see `kb/platforms.md`). Threads can also be read, opt-in, through the separate [fetchwright](https://github.com/m4bwav/fetchwright) plugin with your own Gemini key (`reddit.thread_reader: fetchwright` or `thread --thread-reader fetchwright`) |
+| reddit | `r/aivideo` (Reddit ended its logged-out feeds on 2026-11-17, so these rows are skipped unless you opt in with `reddit.reader` in config to the Arctic Shift archive, a third-party copy of Reddit with grey legal footing: see `kb/platforms.md`). Threads can also be read, opt-in, through the separate [fetchwright](https://github.com/m4bwav/fetchwright) plugin with your own Gemini key (`reddit.thread_reader: fetchwright` or `thread --thread-reader fetchwright`) |
 | hn | `"video generation"` (Algolia search) |
 | bluesky | `@someone.bsky.social` or a feed generator `at://.../app.bsky.feed.generator/...` |
 | mastodon | `#ambient@mastodon.social` or `@user@instance` |
