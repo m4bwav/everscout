@@ -2,6 +2,10 @@
 
 Plugin versions, newest first. Skill-level changes are in each skill's `CHANGELOG.md`; the session log is `ai-docs/log.md`.
 
+## 0.20.2 · 2026-12-21
+
+- `beats/ai-voice` and `beats/ai-sfx`: 19 vocabulary entries from the 2026-12-21 scan (Caramel-2, Phonon, Chibi TTS, speaker separation, dubbing, inline tags, ZzFX, Web Audio and others).
+
 ## 0.20.1 · 2026-12-21
 
 - `fetch` no longer requests Reddit's logged-out feeds, which ended on 2026-11-17: with the default `reddit.reader` it skips the Reddit rows and says how many, instead of waiting 45 s on each 404. `auto` switches on the same date.

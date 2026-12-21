@@ -37,6 +37,11 @@ Add a new version as its own line when people argue about the difference; otherw
 - maya2: Maya 2 Native, maya2-native
 - paradee: Paradee, Paradee-8M
 - phonom: Phonom
+- caramel-2: Caramel-2, Caramel 2
+- phonon: Phonon, phonon-4.5m
+- kartoffel-tinyvoca: Kartoffel-TinyVoca
+- chibi-tts: chibi-tts, chibi-runtime
+- irodori-tts: Irodori-TTS
 
 ## Conversion and singing
 
@@ -66,6 +71,7 @@ Add a new version as its own line when people argue about the difference; otherw
 - preemphasis: preemphasis, pre-emphasis
 - soundgen: soundgen
 - seewave: seewave, tuneR, phonTools
+- speaker-separation: speaker separation
 
 ## Tools
 
@@ -90,3 +96,14 @@ Add a new version as its own line when people argue about the difference; otherw
 - lip-sync: lip sync, lipsync
 - room-tone: room tone
 - clone-strength: clone strength
+- director-prompt: director prompt, director notes
+- dubbing: dubbing
+- speculative-decoding: speculative decoding, EAGLE drafter
+- pitch-editing: pitch curve editing
+- emotion-scale: emotion intensity, emotion strength
+- best-of-takes: best of takes
+- inline-tags: inline tags, pause tags
+- on-device: browser TTS, CPU TTS
+- streaming: streaming
+- distillation: distillation
+- diarization: diarization
