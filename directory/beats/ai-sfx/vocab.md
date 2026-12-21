@@ -44,6 +44,8 @@ Add a new version as its own line when people argue about the difference; otherw
 - sfxr: sfxr, jsfxr, Bfxr, ChipTone, rFXGen, LabChirp
 - sfx-gen-mcp: sfx-gen-mcp
 - audio-studio-mcp: audio-studio-mcp
+- zzfx: ZzFX, ZzFXMicro
+- web-audio: Web Audio, Web Audio API
 
 ## Middleware and engines
 
