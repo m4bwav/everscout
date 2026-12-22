@@ -1,7 +1,7 @@
 {
   "name": "everscout",
   "icon": "./.claude-plugin/icon.png",
-  "version": "0.20.2",
+  "version": "0.20.3",
   "description": "Name any subject and get a scout for it: everscout researches where the subject lives online, writes a beat (watch list, vocabulary, question bank, searches), distils paraphrased notes from forums, feeds and papers at each platform's polite pace, writes trend reports and a sourced baseline study, answers questions like a reporter on the beat, and drafts respectful questions to makers that you post by hand. The feed-reading CLI, tests and evals are in the GitHub repository.",
   "author": {
     "name": "Mark Rogers"
