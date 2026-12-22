@@ -128,6 +128,14 @@ class FakeHeaders(dict):
         return super().get(k.lower(), d)
 
 
+class VersionTests(unittest.TestCase):
+    def test_every_copy_of_the_version_agrees(self):
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        for rel in (".claude-plugin/plugin.json", "plugin.json", "directory/.claude-plugin/plugin.json"):
+            with open(os.path.join(root, rel), encoding="utf-8") as fh:
+                self.assertEqual(json.load(fh)["version"], E.VERSION, rel)
+
+
 class ParserTests(unittest.TestCase):
     def test_title_key_drops_edition(self):
         self.assertEqual(E.lit_norm_title("Deep Reinforcement Learning Hands-On (3rd ed.)"), "deep reinforcement learning hands on")

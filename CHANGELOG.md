@@ -2,6 +2,10 @@
 
 Plugin versions, newest first. Skill-level changes are in each skill's `CHANGELOG.md`; the session log is `ai-docs/log.md`.
 
+## 0.20.3 · 2026-12-21
+
+- The root `plugin.json`, which Copilot and other Agent Plugins hosts read, carries the plugin's version again. It had stayed at 0.14.0 since 2026-11-13, so those installs never saw an update; `everscout.py` was one release behind as well. A test now compares every copy of the version.
+
 ## 0.20.2 · 2026-12-21
 
 - `beats/ai-voice` and `beats/ai-sfx`: 19 vocabulary entries from the 2026-12-21 scan (Caramel-2, Phonon, Chibi TTS, speaker separation, dubbing, inline tags, ZzFX, Web Audio and others).
