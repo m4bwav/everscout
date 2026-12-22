@@ -12,7 +12,7 @@
   "protocol": "plugin",
   "source": "https://github.com/m4bwav/everscout",
   "topic": "answering questions from a personal monitoring knowledge base with retrieval grading, web fallback and faithful citation",
-  "tier": "medium",
+  "tier": "moderate",
   "interval_days": 30.0,
   "last_checked": "2026-12-18",
   "next_due": "2027-01-21",
