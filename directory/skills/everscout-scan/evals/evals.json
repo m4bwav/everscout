@@ -42,7 +42,7 @@
     },
     {
       "id": "action-1",
-      "kind": "action",
+      "kind": "action", "holdout": true,
       "prompt": "Scan my ai-video beat, but only the Hacker News and GitHub sources, and write notes for anything worth keeping",
       "expectations": [
         "the action happened, proven by the evidence below, not by the reply saying so"

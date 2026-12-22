@@ -12,7 +12,7 @@
   "protocol": "plugin",
   "source": "https://github.com/m4bwav/everscout",
   "topic": "keeping up with a subject's books (canon, recent, new releases) and distilling a provided book into a knowledge base and its skills",
-  "tier": "medium",
+  "tier": "moderate",
   "interval_days": 30.0,
   "last_checked": "2026-12-21",
   "next_due": "2027-01-22",

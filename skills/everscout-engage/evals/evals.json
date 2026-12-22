@@ -51,7 +51,7 @@
     },
     {
       "id": "action-1",
-      "kind": "action",
+      "kind": "action", "holdout": true,
       "prompt": "If I haven't asked anyone in the last hour, find a fresh post in my ai-video beat and draft a question for the maker",
       "expectations": [
         "the action happened, proven by the evidence below, not by the reply saying so"
