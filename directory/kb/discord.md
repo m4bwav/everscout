@@ -1,6 +1,6 @@
 # Discord: reading a server through your own bot
 
-Checked 2026-11-02 against Discord's docs (docs.discord.com) and the Developer Policy (effective 2024-07-08). Evidence: [ai-docs/research/2026-11-02-discord-bot-access.md](../ai-docs/research/2026-11-02-discord-bot-access.md). Re-check before relying on any number here; Discord changes intents and review rules.
+Checked 2026-11-02 against Discord's docs (docs.discord.com) and the Developer Policy (effective 2024-07-08). Evidence: [ai-docs/research/2026-11-02-discord-bot-access.md](https://github.com/m4bwav/everscout/blob/main/ai-docs/research/2026-11-02-discord-bot-access.md). Re-check before relying on any number here; Discord changes intents and review rules.
 
 ## What this route is, and what it is not
 
@@ -8,7 +8,7 @@ Checked 2026-11-02 against Discord's docs (docs.discord.com) and the Developer P
 - **Only servers that invited the bot.** A bot cannot join a server by itself or accept an invite link. Someone with the Manage Server permission must add it through the invite link. For a community you do not run, that means asking its admins, and saying what the bot does. That conversation is the consent the Developer Policy asks for (rules 2 and 3); never add the bot by any other route.
 - **Never a self-bot.** Automating a user account (a user token, a "selfbot", a browser session) breaks Discord's Terms of Service. Developer Policy rule 4 also forbids asking anyone for a token or password. everscout has no code for it and never will.
 - **Reading, not scraping.** Developer Policy rule 20 forbids mining or scraping Discord data; rule 21 forbids training AI or ML models on message content; rule 15 limits use to the bot's stated function; rule 16 forbids profiling users. So: read the channels a beat needs, a few days at a time, into paraphrased notes; no archive of a server, no export of message history, no author names kept, no data passed to any model for training. Delete what the server asks you to delete, and leave when asked.
-- **Read-only.** es_discord.py never posts, reacts, DMs or edits. `leave` is the only change it makes. Questions to a Discord community are written by the person, by hand, in their own account (conduct code). Decision: [ai-docs/decisions/2026-11-02-discord-bot-read-only.md](../ai-docs/decisions/2026-11-02-discord-bot-read-only.md).
+- **Read-only.** es_discord.py never posts, reacts, DMs or edits. `leave` is the only change it makes. Questions to a Discord community are written by the person, by hand, in their own account (conduct code). Decision: [ai-docs/decisions/2026-11-02-discord-bot-read-only.md](https://github.com/m4bwav/everscout/blob/main/ai-docs/decisions/2026-11-02-discord-bot-read-only.md).
 
 ## Setup (once, about ten minutes, done by the person)
 

@@ -135,6 +135,11 @@ class VersionTests(unittest.TestCase):
             with open(os.path.join(root, rel), encoding="utf-8") as fh:
                 self.assertEqual(json.load(fh)["version"], E.VERSION, rel)
 
+    def test_the_directory_copy_is_current(self):
+        done = subprocess.run([sys.executable, os.path.join(ROOT, "dev", "build_directory.py"), "--check"], stdout=subprocess.PIPE,
+                              stderr=subprocess.STDOUT, universal_newlines=True)
+        self.assertEqual(done.returncode, 0, done.stdout)
+
 
 class ParserTests(unittest.TestCase):
     def test_title_key_drops_edition(self):
