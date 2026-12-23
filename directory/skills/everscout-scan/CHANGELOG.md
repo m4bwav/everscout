@@ -27,17 +27,17 @@ Every change to [SKILL.md](SKILL.md) and its companions, newest first, each with
 - files: SKILL.md (description)
 - Every trigger phrase kept; the source list is shorter (the body has the full list).
 
-### C-20261109-H · 2026-11-09 · Technique harvest
+### C-20261109-1 · 2026-11-09 · Technique harvest
 - because: Mark's request (2026-11-09), after a Reddit post's GIF kit became a measured pixel-art plugin command
 - files: SKILL.md (description, Step 4), references/kb/ (synced, new harvest.md)
 - Step 4 runs a monthly harvest: top-of-month posts, scored top 20, per-candidate reproduce-and-measure subagents, build only what wins.
 
-### C-20261103-S · 2026-11-03 · Docs and tutorial sweeps
+### C-20261103-1 · 2026-11-03 · Docs and tutorial sweeps
 - because: Mark's request (2026-11-03), from the comfyui-gen ComfyUI tutorials sweep
 - files: SKILL.md (Step 2 searches), references/kb/ (synced: method.md sweep section, platforms.md path-filtered commit feeds)
 - `sweep` rows in searches.md follow kb/method.md; the ai-video beat gains the ComfyUI tutorials index and feeds.
 
-### C-20261102-D · 2026-11-02 · Discord through an invited bot
+### C-20261102-1 · 2026-11-02 · Discord through an invited bot
 - because: Mark's request (2026-11-02); research `ai-docs/research/2026-11-02-discord-bot-access.md`, decision `ai-docs/decisions/2026-11-02-discord-bot-read-only.md`
 - files: SKILL.md, references/kb/ (synced, new discord.md)
 - Discord rows need DISCORD_BOT_TOKEN; skip on missing token, 401 or 403; spot reads via es_discord.py; the bot never posts.
