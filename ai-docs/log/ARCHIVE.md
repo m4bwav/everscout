@@ -524,7 +524,7 @@ Auto-pick: no beat-listed file left; global-economics had the fewest distilled b
 ## [2026-11-03] library | Kurtz, Overdeliver distilled into indie-game-marketing; marketwright 0.4.2
 - Auto-pick: no beat-listed file left; Overdeliver fits indie-game-marketing (owned lists, testing, lifetime value). Row added to the recent tier (evidence: bookshare.org, profitadvisors.com).
 - 13 principles, 9 changes applied: indie-ai-scout PR #28 (vocab control-test and back-catalogue, three questions, a direct-response perspective), marketwright 0.4.2 (PR #19, released and installed: plan.md plans for the next game across the catalogue), note rows. Two feed rows were already in reach.md from marketwright's own earlier read of the book (PR #15).
-- Tools: `lit pick` could not see marketwright's reading notes; Mark's config `books_read_index` now includes `D:/m4bwa/Claude/Projects/Ai/marketwright/ai-docs/reading@origin/main` (config only, no code change). No everscout code changes needed. No readwright changes needed: the reader reported no friction (sections read with `--max-chars 6000`).
+- Tools: `lit pick` could not see marketwright's reading notes; the owner's config `books_read_index` now includes `../marketwright/ai-docs/reading@origin/main` (config only, no code change). No everscout code changes needed. No readwright changes needed: the reader reported no friction (sections read with `--max-chars 6000`).
 - Left: empty worktree folders `Ai/_wt-overdeliver` and `Ai/_wt-mw-overdeliver` (Windows refused the delete; git already unregistered them); remove by hand.
 
 ## [2026-11-03] library | Fox and Dodge, Economics DeMYSTiFieD distilled into global-economics; everscout 0.11.3

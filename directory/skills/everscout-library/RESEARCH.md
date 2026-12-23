@@ -6,9 +6,9 @@ Topic: keeping up with a subject's books and distilling a provided book. Tier `m
 
 ## Current understanding
 
-- **Open Library is the keyless book source (R-20261030-1).** `search.json` with `sort=new` and `fields` answers JSON with work keys, first publish year, ISBNs and subjects. The guidelines ask for a User-Agent with app name and contact (3 requests a second when identified, 1 otherwise), caching, and no bulk harvesting. https://openlibrary.org/developers/api (read 2026-10-30)
-- **Google Books keyless is unusable (R-20261030-2).** On 2026-10-30 the keyless volumes endpoint answered 429 `RESOURCE_EXHAUSTED` on the shared anonymous daily quota. A key would be the user's to set up; not built.
-- **Importance needs mixed evidence (R-20261030-3).** The first research pass for eight beats (ai-docs/research/2026-10-30-beat-literature.md) found practitioner listicles easy to get and syllabi or award lists harder; rows resting on one listicle are marked as judgment. Hence the two-kinds rule in kb/literature.md.
+- R-20261030-1 **Open Library is the keyless book source.** `search.json` with `sort=new` and `fields` answers JSON with work keys, first publish year, ISBNs and subjects. The guidelines ask for a User-Agent with app name and contact (3 requests a second when identified, 1 otherwise), caching, and no bulk harvesting. https://openlibrary.org/developers/api (read 2026-10-30)
+- R-20261030-2 **Google Books keyless is unusable.** On 2026-10-30 the keyless volumes endpoint answered 429 `RESOURCE_EXHAUSTED` on the shared anonymous daily quota. A key would be the user's to set up; not built.
+- R-20261030-3 **Importance needs mixed evidence.** The first research pass for eight beats (ai-docs/research/2026-10-30-beat-literature.md) found practitioner listicles easy to get and syllabi or award lists harder; rows resting on one listicle are marked as judgment. Hence the two-kinds rule in kb/literature.md.
 - The book-to-plugin distillation shape (principles cited by chapter, gaps naming a target file, proposals) follows the owner's 2026-10-22 book-learnings run, which worked across 19 tracks.
 
 ## Open questions
@@ -17,7 +17,10 @@ Topic: keeping up with a subject's books and distilling a provided book. Tier `m
 
 ## Search plan
 
-Subject: `Open Library API changes <year>`; https://openlibrary.org/developers/api. Tooling: `book to skill agent <month year>`; github.com/virgiliojr94/book-to-skill. Practice: `LLM distill book knowledge base citations <year>`. Testing: `citation faithfulness book summary evaluation <year>`.
+- Subject: `Open Library API changes <year>`; https://openlibrary.org/developers/api.
+- Tooling: `book to skill agent <month year>`; github.com/virgiliojr94/book-to-skill.
+- Practice: `LLM distill book knowledge base citations <year>`.
+- Testing: `citation faithfulness book summary evaluation <year>`.
 
 ## Findings log
 
