@@ -45,3 +45,7 @@ Follow the procedure section of [references/kb/literature.md](references/kb/lite
 - Never strip DRM or fetch a pirated copy. If the user does not have a book, it stays `lead`.
 - Evidence URLs come from this session's research, never from memory.
 - Open Library is called through `ES lit new` only (paced, cached, identified).
+
+## Maintenance
+
+Evergreen unit: state in `evergreen.json`, [findings](RESEARCH.md), [changes](CHANGELOG.md), [lessons](LEARNINGS.md), [test runs](TESTS.md).
