@@ -32,6 +32,7 @@ import csv
 import datetime as dt
 import glob
 import hashlib
+import io
 import json
 import math
 import os
@@ -53,7 +54,7 @@ ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 import es_sources as S  # noqa: E402
 
-VERSION = "0.20.3"
+VERSION = "0.20.4"
 UTC = dt.timezone.utc
 
 DEFAULT_CONFIG = {
@@ -162,6 +163,7 @@ def append(path, text):
 
 
 def load_json(path, default):
+    """For caches and for what is only read. A file that holds a record and is saved again goes through load_state()."""
     try:
         with open(path, encoding="utf-8") as f:
             return json.load(f)
@@ -169,12 +171,34 @@ def load_json(path, default):
         return default
 
 
+def load_state(path, default):
+    """A JSON object that is changed and saved again. Only a missing file is an empty one: with `default` for a damaged
+    one, the next save would write over what it still holds."""
+    try:
+        with open(path, "rb") as f:
+            raw = f.read()
+        data = json.loads(raw.decode("utf-16" if raw[:2] in (b"\xff\xfe", b"\xfe\xff") else "utf-8-sig"))
+    except FileNotFoundError:
+        return default
+    except (OSError, ValueError) as e:
+        fail(f"cannot read {path} ({e}); nothing was changed. Repair it, or move it away to start without it")
+    if not isinstance(data, dict):
+        fail(f"{path} does not hold what it should; nothing was changed. Repair it, or move it away to start without it")
+    return data
+
+
 def save_json(path, obj):
     os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
-    tmp = path + ".tmp"
-    with open(tmp, "w", encoding="utf-8", newline="\n") as f:
-        json.dump(obj, f, ensure_ascii=False, indent=1)
-    os.replace(tmp, path)
+    tmp = f"{path}.{os.getpid()}.tmp"  # one per process: two scans at once would write into each other's
+    try:
+        with open(tmp, "w", encoding="utf-8", newline="\n") as f:
+            json.dump(obj, f, ensure_ascii=False, indent=1)
+        os.replace(tmp, path)
+    except PermissionError as e:
+        fail(f"cannot write {path} ({e.strerror}); it is as it was")
+    finally:
+        if os.path.exists(tmp):
+            os.remove(tmp)
 
 
 def expand(p):
@@ -193,7 +217,7 @@ def config():
     for k in ("data_root", "local_root", "voice"):
         cfg[k] = cfg[k].replace("~/.everscout", h)
     cfg["beat_dirs"] = [d.replace("~/.everscout", h) for d in cfg["beat_dirs"]]
-    user = load_json(os.path.join(h, "config.json"), {})
+    user = load_state(os.path.join(h, "config.json"), {})
     for k, v in user.items():
         if isinstance(v, dict) and isinstance(cfg.get(k), dict):
             for kk, vv in v.items():
@@ -720,7 +744,7 @@ def awesome_items(text, url, row):
     The first read is the baseline: its entries are dated 1970, so only entries added later reach a scan."""
     name = row["source"].strip().strip("/").replace("/", "__") + ".json"
     path = os.path.join(local_root(config()), "awesome", name)
-    snap = load_json(path, {})
+    snap = load_state(path, {})
     stamp = "1970-01-01T00:00:00Z" if not snap else iso(now_utc())
     items = S.parse_awesome(text, url)
     for it in items:
@@ -782,10 +806,12 @@ def cmd_beats(a):
     for slug, path in beats.items():
         b = Beat(slug, path)
         rows = b.sources()
-        st = load_json(state_path(cfg, slug), {})
+        sp = state_path(cfg, slug)
+        st = load_json(sp, None) if os.path.exists(sp) else {}  # a list of all beats: a damaged one must not hide the others
+        last = st.get("last_fetch", "never")[:16] if isinstance(st, dict) else "unknown (its state file is damaged)"
         builtin = os.path.normcase(os.path.abspath(path)).startswith(os.path.normcase(os.path.join(ROOT, "beats")))
         print(f"{slug:<22} {b.meta.get('status', 'active'):<8} {len(rows):>3} sources ({sum(r['engage_ok'] for r in rows)} engage) "
-              f"{'built-in' if builtin else 'private '} last fetch {st.get('last_fetch', 'never')[:16]}  {b.title}")
+              f"{'built-in' if builtin else 'private '} last fetch {last}  {b.title}")
 
 
 def seed_beat_md(text, scope, questions, feeds):
@@ -988,7 +1014,7 @@ def cmd_fetch(a):
     if a.kinds:
         rows = [r for r in rows if r["kind"] in a.kinds.split(",")]
     listings = tuple(a.listing.split(","))
-    st = load_json(state_path(cfg, b.slug), {"seen": {}, "fetches": []})
+    st = load_state(state_path(cfg, b.slug), {"seen": {}, "fetches": []})
     seen = st.setdefault("seen", {})
     cutoff = now_utc() - dt.timedelta(days=a.max_age_days)
     mute = b.list_meta("mute_words")
@@ -1514,7 +1540,7 @@ def discovery_rows(cfg, b, st, now=None):
 
 def discovery_entry(cfg, b, ref):
     """(state, entry or None, id) for an id or a thread URL."""
-    st = load_json(state_path(cfg, b.slug), {"seen": {}, "fetches": []})
+    st = load_state(state_path(cfg, b.slug), {"seen": {}, "fetches": []})
     ids = S.reddit_ids_in(ref)
     pid = ids[0][0] if ids else ref.strip().lower()
     return st, (st.get("reddit_seen_elsewhere") or {}).get(pid), pid
@@ -1528,7 +1554,7 @@ def cmd_discover(a):
         if not ids:
             fail("not a Reddit thread URL (r/<sub>/comments/<id>, /comments/<id> or redd.it/<id>)", 2)
         pid, sub, url = ids[0]
-        st = load_json(state_path(cfg, b.slug), {"seen": {}, "fetches": []})
+        st = load_state(state_path(cfg, b.slug), {"seen": {}, "fetches": []})
         disc = st.setdefault("reddit_seen_elsewhere", {})
         e = disc.get(pid)
         if e is None:
@@ -1555,7 +1581,7 @@ def cmd_discover(a):
         save_json(state_path(cfg, b.slug), st)
         print(f"{pid} {a.status}")
         return
-    st = load_json(state_path(cfg, b.slug), {})
+    st = load_state(state_path(cfg, b.slug), {})
     rows = discovery_rows(cfg, b, st)
     wanted = [r for r in rows if r.get("status") == "wanted" and not r["noted"]]
     todo = [r for r in rows if a.all or (r.get("status", "new") == "new" and r["ready"] and not r["noted"] and not r["listed"]
@@ -1597,7 +1623,7 @@ def fetchwright_budget(cfg, b, url, force=False):
     if platform_of(url) != "reddit" or thread_reader(cfg) != "fetchwright" or (not force and fetchwright_cached(cfg, url)):
         return None
     cap = int((cfg.get("fetchwright") or {}).get("max_reads_per_scan") or 0)
-    used = int(load_json(state_path(cfg, b.slug), {}).get("fetchwright_reads") or 0)
+    used = int(load_state(state_path(cfg, b.slug), {}).get("fetchwright_reads") or 0)
     if cap and used >= cap:
         fail(f"this scan used its {cap} fetchwright reads (fetchwright.max_reads_per_scan): stop reading Reddit threads "
              f"through fetchwright, mark the rest `discover mark <url> --status wanted --why ...` (at most five) and list "
@@ -1607,7 +1633,7 @@ def fetchwright_budget(cfg, b, url, force=False):
 
 def count_fetchwright_read(cfg, b, before):
     if before is not None and FETCHWRIGHT_RUNS[0] > before:
-        st = load_json(state_path(cfg, b.slug), {"seen": {}, "fetches": []})  # reloaded: a fetch may have saved since
+        st = load_state(state_path(cfg, b.slug), {"seen": {}, "fetches": []})  # reloaded: a fetch may have saved since
         st["fetchwright_reads"] = int(st.get("fetchwright_reads") or 0) + FETCHWRIGHT_RUNS[0] - before
         save_json(state_path(cfg, b.slug), st)
 
@@ -2072,7 +2098,7 @@ def cmd_new_note(a):
     dd = data_dir(cfg, b.slug)
     fm_extra, capture, moved = {}, None, None
     ids = S.reddit_ids_in(a.url)
-    disc = (load_json(state_path(cfg, b.slug), {}).get("reddit_seen_elsewhere") or {}).get(ids[0][0]) if ids else None
+    disc = (load_state(state_path(cfg, b.slug), {}).get("reddit_seen_elsewhere") or {}).get(ids[0][0]) if ids else None
     if a.capture:
         # the user's own copy of a page the scan could not read (lane plan step 4): no fetch, the agent writes the body
         capture = os.path.abspath(expand(a.capture))
@@ -2163,7 +2189,7 @@ def cmd_new_note(a):
         os.makedirs(os.path.dirname(moved), exist_ok=True)
         os.replace(capture, moved)
     if disc:
-        st = load_json(state_path(cfg, b.slug), {"seen": {}, "fetches": []})
+        st = load_state(state_path(cfg, b.slug), {"seen": {}, "fetches": []})
         e = (st.get("reddit_seen_elsewhere") or {}).get(disc["id"])
         if e:
             e["status"] = "read"
@@ -2389,7 +2415,7 @@ def recall(b, dd, q, limit=12, now=None):
 
 
 def kb_status(cfg, b, dd):
-    st = load_json(state_path(cfg, b.slug), {})
+    st = load_state(state_path(cfg, b.slug), {})
     dates = sorted(str(fm.get("posted") or fm.get("date") or "")[:10] for _, fm, _ in all_notes(dd))
     ad = os.path.join(dd, "answers")
     return {"beat": b.slug, "title": b.title, "notes": len(dates), "newest_note": dates[-1] if dates else None,
@@ -2420,7 +2446,7 @@ def cmd_leads(a):
                 if when >= since:
                     reports.append({"date": when, "title": fm.get("title") or f, "summary": fm.get("summary") or "",
                                     "path": "reports/" + f})
-    st = load_json(state_path(cfg, b.slug), {})
+    st = load_state(state_path(cfg, b.slug), {})
     out = {"beat": b.slug, "since": since, "last_fetch": st.get("last_fetch"), "data": dd,
            "reports": reports, "notes": notes[:a.limit], "notes_total": len(notes)}
     if a.json:
@@ -2684,7 +2710,7 @@ def cmd_retention(a):
 def cmd_state(a):
     cfg = config()
     b = get_beat(cfg, a.beat)
-    st = load_json(state_path(cfg, b.slug), {})
+    st = load_state(state_path(cfg, b.slug), {})
     dd = data_dir(cfg, b.slug)
     print(json.dumps({"beat": b.slug, "last_fetch": st.get("last_fetch"), "fetches": (st.get("fetches") or [])[-5:],
                       "seen": len(st.get("seen") or {}), "notes": len(all_notes(dd)),
@@ -2760,27 +2786,54 @@ def save_metrics(b, rows):
     write(path, "".join(lines[:start]) + table + "".join(lines[end:]))
 
 
-def load_series(cfg, slug):
-    p = series_path(cfg, slug)
+def read_series(p):
+    """(header, rows, line end) of the series. A person may have opened it in a spreadsheet, so it is checked first."""
     if not os.path.exists(p):
-        return []
-    with open(p, encoding="utf-8", newline="") as f:
-        return list(csv.DictReader(f))
+        return SERIES_FIELDS, [], "\n"
+    hint = "; nothing was changed. Repair it (a CSV file in UTF-8, separated by commas), or move it away to start a new one"
+    try:
+        with open(p, encoding="utf-8-sig", newline="") as f:
+            text = f.read()
+        if not text:
+            return SERIES_FIELDS, [], "\n"
+        head, *rows = [r for r in csv.reader(io.StringIO(text, newline="")) if r] or [[]]
+    except (OSError, ValueError, csv.Error) as e:
+        fail(f"cannot read {p} ({e}){hint}")
+    head = [h.strip() for h in head]
+    for name in SERIES_FIELDS:
+        if head.count(name) != 1:
+            fail(f"{p}: the first line {'holds ' + name + ' twice' if name in head else 'has no column ' + name}{hint}")
+    for n, r in enumerate(rows, 2):
+        if len(r) < len(head) or any(r[len(head):]):
+            fail(f"{p}: row {n} holds {len(r)} values for {len(head)} columns{hint}")
+    return head, rows, "\r\n" if "\r\n" in text else "\n"
+
+
+def load_series(cfg, slug):
+    head, rows, _ = read_series(series_path(cfg, slug))
+    return [dict(zip(head, r)) for r in rows]
 
 
 def append_series(cfg, slug, rows):
-    """Append only: rows are never rewritten or deleted."""
+    """Append only: rows are never rewritten or deleted. In the order of the file's own columns, whatever that is now."""
     if not rows:
         return
     p = series_path(cfg, slug)
-    new = not os.path.exists(p)
+    head, _, end = read_series(p)
     os.makedirs(os.path.dirname(p), exist_ok=True)
-    with open(p, "a", encoding="utf-8", newline="") as f:
-        w = csv.DictWriter(f, SERIES_FIELDS, lineterminator="\n")
-        if new:
-            w.writeheader()
-        for r in rows:
-            w.writerow({k: r.get(k, "") for k in SERIES_FIELDS})
+    out = io.StringIO(newline="")
+    w = csv.DictWriter(out, head, restval="", extrasaction="ignore", lineterminator=end)
+    try:
+        with open(p, "a+b") as f:
+            if not f.seek(0, 2):
+                w.writeheader()
+            else:
+                f.seek(-1, 2)
+                out.write("" if f.read(1) == b"\n" else end)  # an editor may have left the last line without an end
+            w.writerows(rows)
+            f.write(out.getvalue().encode("utf-8"))
+    except PermissionError as e:
+        fail(f"cannot write {p} ({e.strerror}); is it open in another program?")
 
 
 def grade_ok(grade, floor="C3"):
