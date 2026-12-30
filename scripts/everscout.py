@@ -2786,6 +2786,20 @@ def save_metrics(b, rows):
     write(path, "".join(lines[:start]) + table + "".join(lines[end:]))
 
 
+def series_fault(date, value):
+    """What is wrong with a row of the series, or None. A spreadsheet writes 2026-09-07 as 9/7/2026, which sorts as text."""
+    try:
+        dt.datetime.strptime(date, "%Y-%m-%d")
+        if len(date) != 10:
+            raise ValueError
+    except ValueError:
+        return f"the date {date!r} is not written as 2026-01-31"
+    try:
+        return None if value == "" or math.isfinite(float(value)) else f"the value {value!r} is no number"
+    except ValueError:
+        return f"the value {value!r} is no number"
+
+
 def read_series(p):
     """(header, rows, line end) of the series. A person may have opened it in a spreadsheet, so it is checked first."""
     if not os.path.exists(p):
@@ -2806,6 +2820,10 @@ def read_series(p):
     for n, r in enumerate(rows, 2):
         if len(r) < len(head) or any(r[len(head):]):
             fail(f"{p}: row {n} holds {len(r)} values for {len(head)} columns{hint}")
+        fault = any(r) and series_fault(r[head.index("date")], r[head.index("value")])
+        if fault:
+            fail(f"{p}: row {n}: {fault}{hint}")
+    rows = [r for r in rows if any(r)]
     return head, rows, "\r\n" if "\r\n" in text else "\n"
 
 
@@ -2819,13 +2837,17 @@ def append_series(cfg, slug, rows):
     if not rows:
         return
     p = series_path(cfg, slug)
+    for r in rows:
+        fault = series_fault(str(r["date"]), str(r.get("value", "")))
+        if fault:
+            fail(f"{fault}; nothing was added")
     head, _, end = read_series(p)
     os.makedirs(os.path.dirname(p), exist_ok=True)
     out = io.StringIO(newline="")
     w = csv.DictWriter(out, head, restval="", extrasaction="ignore", lineterminator=end)
     try:
         with open(p, "a+b") as f:
-            if not f.seek(0, 2):
+            if f.seek(0, 2) in (0, 3):  # empty, or only a byte order mark: read_series() found no text
                 w.writeheader()
             else:
                 f.seek(-1, 2)

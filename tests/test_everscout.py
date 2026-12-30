@@ -976,7 +976,8 @@ class StatsTests(WorkspaceTest):
             self.assertTrue(after.startswith(raw), name)
             self.assertEqual(after.count(b"\r\n"), 4 if name == "line ends" else 0, name)
         bad = {"cut off": (good[:-9], "row 3 holds"), "twice": (table([r + [r[0]] for r in rows]), "holds date twice"), "renamed": (good.replace(b"value", b"amount"), "no column value"),
-               "semicolons": (good.replace(b",", b";"), "no column date"), "UTF-16": (good.decode().encode("utf-16"), "cannot read"), "zero bytes": (bytes(90), "no column date")}
+               "semicolons": (good.replace(b",", b";"), "no column date"),
+               "dates of a spreadsheet": (good.replace(b"2026-08-03", b"8/3/2026"), "row 2: the date '8/3/2026'"), "a word": (good.replace(b",74,", b",n/a,"), "row 3: the value 'n/a'"), "UTF-16": (good.decode().encode("utf-16"), "cannot read"), "zero bytes": (bytes(90), "no column date")}
         for name, (raw, words) in bad.items():
             with open(p, "wb") as f:
                 f.write(raw)
@@ -988,8 +989,18 @@ class StatsTests(WorkspaceTest):
                 self.assertIn("nothing was changed", err.getvalue(), name)
             with open(p, "rb") as f:
                 self.assertEqual(f.read(), raw, name)
-        open(p, "wb").close()
-        E.append_series(self.cfg(), "test-beat", new)
+        for raw in (b"", b"\xef\xbb\xbf"):
+            with open(p, "wb") as f:
+                f.write(raw)
+            E.append_series(self.cfg(), "test-beat", new)
+            self.assertEqual([r["value"] for r in self.series()], ["77"], raw)
+        with open(p, "ab") as f:
+            f.write(b",,,,,,\n")
+        self.assertEqual(len(self.series()), 1, "an empty row of a spreadsheet is none")
+        for row in ({"date": "9/28/2026"}, {"date": "2026-9-28"}, {"value": "1,200"}, {"value": "nan"}):
+            with mock.patch("sys.stderr", io.StringIO()) as err, self.assertRaises(SystemExit):
+                E.append_series(self.cfg(), "test-beat", [dict(new[0], **row)])
+            self.assertIn("nothing was added", err.getvalue())
         self.assertEqual(len(self.series()), 1)
 
     def test_a_damaged_state_or_config_is_never_replaced(self):
