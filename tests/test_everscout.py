@@ -952,6 +952,95 @@ class StatsTests(WorkspaceTest):
         with open(os.path.join(self.tmp, "data", "test-beat", "log.md"), encoding="utf-8") as f:
             return f.read()
 
+    def test_the_series_survives_a_spreadsheet(self):
+        self.seed("demand", [70, 74])
+        p = E.series_path(self.cfg(), "test-beat")
+        with open(p, "rb") as f:
+            good = f.read()
+        rows = [r.split(",") for r in good.decode().split()]
+        new = [{"date": "2026-09-21", "metric": "demand", "version": "1", "value": "77", "unit": "count", "source": "x"}]
+
+        def table(rows, end="\n"):
+            return end.join(",".join(r) for r in rows).encode()
+        fine = {"as it was": good, "no last line end": good.rstrip(), "byte order mark": b"\xef\xbb\xbf" + good,
+                "line ends": good.replace(b"\n", b"\r\n"), "columns moved": table([r[1:] + r[:1] for r in rows]),
+                "a column more": table([r + [x] for r, x in zip(rows, ("mine", "a", "b"))]), "empty cells after": table([rows[0]] + [r + ["", ""] for r in rows[1:]])}
+        for name, raw in fine.items():
+            with open(p, "wb") as f:
+                f.write(raw)
+            E.append_series(self.cfg(), "test-beat", new)
+            got = self.series()
+            self.assertEqual([(r["date"], r["value"]) for r in got], [("2026-08-03", "70"), ("2026-08-10", "74"), ("2026-09-21", "77")], name)
+            with open(p, "rb") as f:
+                after = f.read()
+            self.assertTrue(after.startswith(raw), name)
+            self.assertEqual(after.count(b"\r\n"), 4 if name == "line ends" else 0, name)
+        bad = {"cut off": (good[:-9], "row 3 holds"), "twice": (table([r + [r[0]] for r in rows]), "holds date twice"), "renamed": (good.replace(b"value", b"amount"), "no column value"),
+               "semicolons": (good.replace(b",", b";"), "no column date"),
+               "dates of a spreadsheet": (good.replace(b"2026-08-03", b"8/3/2026"), "row 2: the date '8/3/2026'"), "a word": (good.replace(b",74,", b",n/a,"), "row 3: the value 'n/a'"), "UTF-16": (good.decode().encode("utf-16"), "cannot read"), "zero bytes": (bytes(90), "no column date")}
+        for name, (raw, words) in bad.items():
+            with open(p, "wb") as f:
+                f.write(raw)
+            for call in (self.series, lambda: E.append_series(self.cfg(), "test-beat", new)):
+                err = io.StringIO()
+                with mock.patch("sys.stderr", err), self.assertRaises(SystemExit):
+                    call()
+                self.assertIn(words, err.getvalue(), name)
+                self.assertIn("nothing was changed", err.getvalue(), name)
+            with open(p, "rb") as f:
+                self.assertEqual(f.read(), raw, name)
+        for raw in (b"", b"\xef\xbb\xbf"):
+            with open(p, "wb") as f:
+                f.write(raw)
+            E.append_series(self.cfg(), "test-beat", new)
+            self.assertEqual([r["value"] for r in self.series()], ["77"], raw)
+        with open(p, "ab") as f:
+            f.write(b",,,,,,\n")
+        self.assertEqual(len(self.series()), 1, "an empty row of a spreadsheet is none")
+        for row in ({"date": "9/28/2026"}, {"date": "2026-9-28"}, {"value": "1,200"}, {"value": "nan"}):
+            with mock.patch("sys.stderr", io.StringIO()) as err, self.assertRaises(SystemExit):
+                E.append_series(self.cfg(), "test-beat", [dict(new[0], **row)])
+            self.assertIn("nothing was added", err.getvalue())
+        self.assertEqual(len(self.series()), 1)
+
+    def test_a_damaged_state_or_config_is_never_replaced(self):
+        self.run_cli("discover", "add", "--beat", "test-beat", "https://www.reddit.com/r/abc/comments/1abcde/", "--title", "keep me")
+        p, conf = E.state_path(self.cfg(), "test-beat"), os.path.join(E.home(), "config.json")
+        with open(p, "rb") as f:
+            good = f.read()
+        more = ("discover", "add", "--beat", "test-beat", "https://www.reddit.com/r/abc/comments/1zzzzz/")
+        for raw in (good[:-20], b"", b"[]", b"null", bytes(40)):
+            with open(p, "wb") as f:
+                f.write(raw)
+            for call in (more, ("discover", "mark", "--beat", "test-beat", "1abcde", "--status", "wanted"), ("state", "--beat", "test-beat")):
+                code, _, err = self.run_cli(*call)
+                self.assertEqual(code, 1, call)
+                self.assertIn("nothing was changed", err)
+            self.assertIn("its state file is damaged", self.run_cli("beats")[1])
+            with open(p, "rb") as f:
+                self.assertEqual(f.read(), raw)
+        for raw in (b"\xef\xbb\xbf" + good, good.decode().encode("utf-16")):
+            with open(p, "wb") as f:
+                f.write(raw)
+            self.assertEqual(self.run_cli(*more)[0], 0)
+            self.assertEqual(E.load_state(p, {})["reddit_seen_elsewhere"]["1abcde"]["title"], "keep me")
+        self.assertEqual([f for f in os.listdir(os.path.dirname(p)) if f.endswith(".tmp")], [])
+        before = None
+        if os.path.exists(conf):
+            with open(conf, "rb") as f:
+                before = f.read()
+        with open(conf, "wb") as f:
+            f.write(b'{"data_root": "x",}')
+        try:
+            code, _, err = self.run_cli("beats")
+        finally:
+            os.remove(conf)
+            if before is not None:
+                with open(conf, "wb") as f:
+                    f.write(before)
+        self.assertEqual(code, 1)
+        self.assertIn("config.json", err)
+
     # catalog
     def test_template_ships_a_metrics_catalog(self):
         code, out, _ = self.run_cli("stats", "list", "--beat", "test-beat")

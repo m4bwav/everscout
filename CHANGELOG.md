@@ -2,6 +2,12 @@
 
 Plugin versions, newest first. Skill-level changes are in each skill's `CHANGELOG.md`; the session log is `ai-docs/log.md`.
 
+## 0.20.4 · 2026-12-30
+
+- A damaged record is never replaced. A beat's state file (what was seen, the discovery list with its marks) and the log of an awesome list counted as empty when they could not be read, and the next save wrote a new one over them: a cut, a byte order mark or UTF-16 was enough. A damaged `config.json` counted as none, so a beat went on in the default folders. Now the command names the file and changes nothing; a byte order mark and UTF-16 are read. `beats` still lists the other beats.
+- `stats/series.csv` may have been opened in a spreadsheet: a row is appended in the order of the file's own columns, a column of your own stays, and a last line without an end gets one. With a column missing or named twice, a row cut short, another separator, a date in another form (a spreadsheet makes 9/7/2026 of 2026-09-07, and `stats review` then took the wrong value for the newest) or a value that is no number the command stops. `stats collect --value` refuses the same two.
+- Found with testwright's `badfile`: 3 of 12 cases of the state file were LOST and 3 of 14 of the series SPOILS before, none after.
+
 ## 0.20.3 · 2026-12-21
 
 - The root `plugin.json`, which Copilot and other Agent Plugins hosts read, carries the plugin's version again. It had stayed at 0.14.0 since 2026-11-13, so those installs never saw an update; `everscout.py` was one release behind as well. A test now compares every copy of the version.
