@@ -121,6 +121,8 @@ claude plugin marketplace add https://github.com/m4bwav/everscout
 claude plugin install everscout@everscout --scope user
 ```
 
+Google Antigravity: `agy plugin install https://github.com/m4bwav/everscout`.
+
 Then run `python <plugin dir>/scripts/everscout.py where`, write `~/.everscout/config.json` with at least `contact`, and say "set up a scout for <subject>" or "scan the ai-video beat". Other agents (Copilot, Codex, Cursor) can use the five skill folders directly; AGENTS.md has the rules for working in the repository.
 
 ## Works with
