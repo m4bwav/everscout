@@ -31,7 +31,7 @@ It is an agent plugin: five skills, a standard-library Python CLI and a markdown
 
 ## Starter beats
 
-The starter beats are examples of what a generated beat looks like, and a quick start if one happens to be your subject. `beats/ai-video` (a maker community, open about AI), `beats/global-economics` (analysts and data, strict forums), `beats/downtempo` (musicians, hostile to AI music) `beats/tech-hiring` (candidates, hiring managers and labour data; built from scratch by everscout-beat on 2026-09-26 as a test) and `beats/personal-sites` (how tech and design people build their own websites and blogs; added 2026-09-27) were picked because they differ, and their sources were checked on the day they were added. `beats/_template` is what `beat-new` copies. Copy a starter beat into your private beats folder to make it yours; a private beat shadows a built-in one with the same name.
+The starter beats are examples of what a generated beat looks like, and a quick start if one happens to be your subject. `beats/ai-video` (a maker community, open about AI), `beats/global-economics` (analysts and data, strict forums), `beats/downtempo` (musicians, hostile to AI music), `beats/tech-hiring` (candidates, hiring managers and labour data; built from scratch by everscout-beat on 2026-09-26 as a test) and `beats/personal-sites` (how tech and design people build their own websites and blogs; added 2026-09-27) were picked because they differ, and their sources were checked on the day they were added. Three more follow tools and craft: `beats/ai-voice` (speech, voice design and cloning), `beats/ai-sfx` (sound effects, from models and from code) and `beats/procgen` (procedural generation for games and art). `beats/_template` is what `beat-new` copies. Copy a starter beat into your private beats folder to make it yours; a private beat shadows a built-in one with the same name.
 
 ## Where your data lives
 
@@ -50,7 +50,7 @@ Feeds and documented public endpoints only, no keys needed:
 
 | kind | example `source` |
 |---|---|
-| reddit | `r/aivideo` (Reddit ended its logged-out feeds on 2026-11-17, so these rows are skipped unless you opt in with `reddit.reader` in config to the Arctic Shift archive, a third-party copy of Reddit with grey legal footing: see `kb/platforms.md`). Threads can also be read, opt-in, through the separate [fetchwright](https://github.com/m4bwav/fetchwright) plugin with your own Gemini key (`reddit.thread_reader: fetchwright` or `thread --thread-reader fetchwright`) |
+| reddit | `r/aivideo` (Reddit ended its logged-out feeds on 2026-11-17, so these rows are skipped unless you opt in with `reddit.reader` in config to the Arctic Shift archive, a third-party copy of Reddit with grey legal footing, down since 2026-12-17: see `kb/platforms.md`). Threads can also be read, opt-in, through the separate [fetchwright](https://github.com/m4bwav/fetchwright) plugin with your own Gemini key (`reddit.thread_reader: fetchwright` or `thread --thread-reader fetchwright`) |
 | hn | `"video generation"` (Algolia search) |
 | bluesky | `@someone.bsky.social` or a feed generator `at://.../app.bsky.feed.generator/...` |
 | mastodon | `#ambient@mastodon.social` or `@user@instance` |
@@ -59,15 +59,17 @@ Feeds and documented public endpoints only, no keys needed:
 | rss | any feed URL: Substack, Medium, WordPress, podcasts, arXiv category RSS |
 | youtube | a channel id `UC...` |
 | github | `owner/repo` (releases) |
+| awesome | `owner/repo` of an awesome list, a GitHub page of curated links; the first read is the baseline, and after that only added entries show up |
 | arxiv | an API query |
 | huggingface | `models?pipeline_tag=text-to-video` |
 | news | a Google News search |
+| discord | `server-id/channel-id`, through your own bot (see below) |
 
-Every request names everscout and your contact. Threads (post plus comments) can be read from Reddit, HN, Bluesky, Mastodon, Lemmy and Discourse. Discord is read only through your own free bot, in servers whose admins invited it, read-only (`scripts/es_discord.py`, setup in `kb/discord.md`). X, Threads, Instagram, TikTok and Telegram aren't read at all, and neither is anything a platform forbids scraping (Bandcamp, for one). `kb/platforms.md` has what each platform allows as of 2026-09-26.
+Every request names everscout and your contact. Threads (post plus comments) can be read from Reddit, HN, Bluesky, Mastodon, Lemmy and Discourse. Discord is read only through your own free bot, in servers whose admins invited it, read-only (`scripts/es_discord.py`, setup in `kb/discord.md`). Invisible characters in fetched text are removed and hidden text is shown as such, so a post cannot carry instructions you would not see. X, Threads, Instagram, TikTok and Telegram aren't read at all, and neither is anything a platform forbids scraping (Bandcamp, for one). `kb/platforms.md` has what each platform allows as of 2026-09-26.
 
 ## How it engages
 
-Everscout never posts. It drafts, you edit and approve the exact text, and you paste it. The ledger records every draft so the pace holds: an hour between comments, four a day per platform, one per community a day, never the same person twice. The full conduct code is `kb/conduct.md`. Its main lines:
+Everscout never posts. It drafts, you edit and approve the exact text, and you paste it. `draft-check` flags hypothetical questions, fishing for praise and rating scales before you see the draft. The ledger records every draft so the pace holds: an hour between comments, four a day per platform, one per community a day, never the same person twice. The full conduct code is `kb/conduct.md`. Its main lines:
 
 - You're the author. No personas, no claims about you that your voice file doesn't support.
 - Ask how something was made. Never ask "is this AI?"
@@ -99,10 +101,13 @@ The rules come from research into platform policies, the 2025 r/changemyview AI 
 | `recall --beat --q "question" [--json]` | what the knowledge base holds on a question: ranked notes, answers, reports and study, plus the signals for the entities it names |
 | `source-log <url> --beat` | record a web page actually read, so reports may cite it |
 | `candidates --beat`, `questions --beat` | rank posts for a question; sample question seeds |
+| `draft-check --text-file` | hypothetical questions, approval bait, surveys in a drafted comment; exit 1 on any |
 | `engage-check`, `engage-record`, `engage-update`, `ledger`, `followups` | pace rules, the ledger, replies from the people asked |
 | `retention`, `state --beat` | purge the cache; fetch state |
-| `lit list\|check\|add\|new\|due\|ingest\|lint\|distill --beat` | the beat's books: tiers, validation, new releases from Open Library, research due, distilling a provided book (see Books) |
-| `stats list\|add\|collect\|review\|export --beat` | beat metrics: the catalog, collection (tallies, GDELT, Wikimedia pageviews, derived, manual), the lifecycle review, and a chart-ready CSV (see below) |
+| `lit list\|check\|add\|new\|due\|pick\|ingest\|lint\|distill --beat` | the beat's books: tiers, validation, new releases from Open Library, research due, unread book files in a folder, distilling a provided book (see Books) |
+| `stats list\|add\|collect\|review\|approve\|export --beat` | beat metrics: the catalog, collection (tallies, GDELT, Wikimedia pageviews, derived, manual), the lifecycle review, and a chart-ready CSV (see below) |
+
+A record that is damaged (cut short, or changed by a spreadsheet) is never replaced: the command names the file and changes nothing. The wiki takes [a first beat](https://github.com/m4bwav/everscout/wiki/A-First-Beat) through these commands with their output, and lists [every command](https://github.com/m4bwav/everscout/wiki/Commands) by what you want to do.
 
 ## Books
 
@@ -131,7 +136,7 @@ claude plugin install everscout@everscout --scope user
 
 Google Antigravity: `agy plugin install https://github.com/m4bwav/everscout`.
 
-Then run `python <plugin dir>/scripts/everscout.py where`, write `~/.everscout/config.json` with at least `contact`, and say "set up a scout for <subject>" or "scan the ai-video beat". Other agents (Copilot, Codex, Cursor) can use the five skill folders directly; AGENTS.md has the rules for working in the repository.
+Then run `python <plugin dir>/scripts/everscout.py where`, write `~/.everscout/config.json` with at least `contact`, and say "set up a scout for <subject>" or "scan the ai-video beat". Other agents (Copilot, Codex, Cursor) can use the six skill folders directly; AGENTS.md has the rules for working in the repository.
 
 ## Works with
 
@@ -153,11 +158,11 @@ The wiki's [Works with](https://github.com/m4bwav/everscout/wiki/Works-with) pag
 
 The CLI, the skills and the knowledge base run on your own machine. Your config, voice file and private beats stay in `~/.everscout/`, and notes, reports, statistics and the engagement ledger stay in the data folders your config names. Fetched pages are cached locally and the cache is purged after 48 hours. Nothing is uploaded to the author or to any everscout service, because there is none. The plugin has no hooks, no MCP server and no telemetry.
 
-Scanning a beat is network traffic by design. The CLI sends plain HTTP GET requests, with no login, cookies or API keys, to the hosts on that beat's watch list. Those can be Reddit (www.reddit.com Atom feeds and search), the Arctic Shift Reddit archive (arctic-shift.photon-reddit.com, only when you set `reddit.reader` to `arcticshift` or `auto`), Hacker News through its Algolia API (hn.algolia.com), Bluesky (bsky.app and public.api.bsky.app), any Mastodon, Lemmy or Discourse server a beat names, YouTube channel feeds (www.youtube.com), GitHub release feeds (github.com), arXiv (export.arxiv.org and rss.arxiv.org), Hugging Face (huggingface.co), Google News search feeds (news.google.com), and any RSS or Atom feed URL a beat lists, such as a newsletter, blog or podcast. Statistics collection also queries GDELT (api.gdeltproject.org) and Wikimedia pageviews (wikimedia.org). Only when you set `reddit.thread_reader` to `fetchwright` (or pass `--thread-reader fetchwright`), everscout runs the separate fetchwright plugin, which sends each Reddit thread URL with your own Gemini API key to Google (generativelanguage.googleapis.com); on Gemini's free tier Google may use those prompts and answers to improve its products and human reviewers may read them. everscout itself never reads or stores the key. Each request carries its URL, which holds the beat's search terms. It also carries a User-Agent naming everscout, its version and the contact you set in `config.json`; Reddit requests also carry the Reddit user name you set there. Like any web visit, each host sees your IP address. Each beat's `sources.md` is its watch list, and `python scripts/everscout.py sources --beat <slug>` prints every feed URL the beat reads without fetching anything.
+Scanning a beat is network traffic by design. The CLI sends plain HTTP GET requests, with no login or cookies, to the hosts on that beat's watch list. Only Discord needs a key, the token of your own bot. Those can be Reddit (www.reddit.com Atom feeds and search), the Arctic Shift Reddit archive (arctic-shift.photon-reddit.com, only when you set `reddit.reader` to `arcticshift` or `auto`), Hacker News through its Algolia API (hn.algolia.com), Bluesky (bsky.app and public.api.bsky.app), any Mastodon, Lemmy or Discourse server a beat names, YouTube channel feeds (www.youtube.com), GitHub release feeds (github.com) and awesome lists (raw.githubusercontent.com), Discord (discord.com, only with your bot's token), arXiv (export.arxiv.org and rss.arxiv.org), Hugging Face (huggingface.co), Google News search feeds (news.google.com), and any RSS or Atom feed URL a beat lists, such as a newsletter, blog or podcast. Statistics collection also queries GDELT (api.gdeltproject.org) and Wikimedia pageviews (wikimedia.org), and `lit new` asks Open Library (openlibrary.org) for books. Only when you set `reddit.thread_reader` to `fetchwright` (or pass `--thread-reader fetchwright`), everscout runs the separate fetchwright plugin, which sends each Reddit thread URL with your own Gemini API key to Google (generativelanguage.googleapis.com); on Gemini's free tier Google may use those prompts and answers to improve its products and human reviewers may read them. everscout itself never reads or stores the key. Each request carries its URL, which holds the beat's search terms. It also carries a User-Agent naming everscout, its version and the contact you set in `config.json`; Reddit requests also carry the Reddit user name you set there. Like any web visit, each host sees your IP address. Each beat's `sources.md` is its watch list, and `python scripts/everscout.py sources --beat <slug>` prints every feed URL the beat reads without fetching anything.
 
 The skills also ask your agent to use its own web search and web fetch tools for beat research, the beat's web searches and pages the CLI has no reader for. Those requests go through your agent and fall under its privacy terms. Everscout never posts or sends messages: comment drafts are shown to you, and you paste them yourself.
 
-Everscout reads no credentials, tokens or API keys. The only environment variables it reads are EVERSCOUT_HOME, EVERSCOUT_DATA, EVERSCOUT_LOCAL, EVERSCOUT_BEATS, EVERSCOUT_READWRIGHT and EVERSCOUT_CHARTWRIGHT, all of them local paths. When chartwright is installed, `stats export --charts` runs it on your machine to draw charts. Questions or problems go to the [issue tracker](https://github.com/m4bwav/everscout/issues).
+The one credential everscout reads is DISCORD_BOT_TOKEN, if you set it for the Discord reader: from the environment or, on Windows, from your saved user environment. It is sent to discord.com only and never printed. The other environment variables it reads are EVERSCOUT_HOME, EVERSCOUT_DATA, EVERSCOUT_LOCAL, EVERSCOUT_BEATS, EVERSCOUT_READWRIGHT, EVERSCOUT_CHARTWRIGHT and FETCHWRIGHT_CLI, all of them local paths. When chartwright is installed, `stats export --charts` runs it on your machine to draw charts. Questions or problems go to the [issue tracker](https://github.com/m4bwav/everscout/issues).
 
 ## Prior art
 
